@@ -1,0 +1,6 @@
+# Everything needed to run all services locally (without Docker) from one virtualenv.
+-r services/gateway/requirements.txt
+-r services/agent-service/requirements.txt
+-r services/news-service/requirements.txt
+-r services/summarizer-service/requirements.txt
+-r services/sentiment-service/requirements.txt

@@ -1,0 +1,160 @@
+# News Digest & Sentiment Agent
+
+**CSL374 – Microservice Based Applications · Project 7 (Agentic)**
+
+Give it a topic and it fetches live headlines, writes a 5-bullet digest, and tags each bullet
+**positive / neutral / negative** with a supporting phrase. A small language model (Llama-3.2-3B
+via Ollama) runs locally, so there's no API key and no cost. An **agent** (LangGraph ReAct loop)
+decides which microservice to call at each step.
+
+| Team member | Role |
+|---|---|
+| Krish | Agent + AI services (agent-service, summarizer-service, sentiment-service) |
+| Ronit | Data + platform (news-service, gateway, Docker Compose, Postman) |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C[Client / Postman] -->|POST /api/digest| G[gateway :8000<br/>routing · cache · health]
+    G --> A[agent-service :8001<br/>LangGraph ReAct agent]
+    A -->|tool: fetch_news| N[news-service :8002<br/>RSS fetch + clean]
+    A -->|tool: summarize_headlines| S[summarizer-service :8003<br/>5-bullet digest]
+    A -->|tool: tag_sentiment| T[sentiment-service :8004<br/>label + phrase]
+    N --> R[(Google News RSS)]
+    A -.-> O[(Ollama · llama3.2:3b)]
+    S -.-> O
+    T -.-> O
+```
+
+| Service | Port | Responsibility | Key endpoint |
+|---|---|---|---|
+| `gateway` | 8000 | Single entry point, response caching, aggregated health | `POST /api/digest`, `GET /api/health` |
+| `agent-service` | 8001 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
+| `news-service` | 8002 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
+| `summarizer-service` | 8003 | SLM turns headlines into a 5-bullet digest (grounded, no invented facts) | `POST /summarize` |
+| `sentiment-service` | 8004 | SLM tags each bullet's sentiment with a supporting phrase | `POST /sentiment` |
+
+Every service is independent: its own code, `requirements.txt`, `Dockerfile` and `/health` endpoint.
+They communicate only over REST.
+
+### How the agent works
+
+The agent gets three tools, each a thin HTTP client for one microservice. Its system prompt tells
+it the order (fetch → summarize → tag), but the model itself picks and calls each tool. The tools
+share per-request state, so the small model only decides *which* tool to call next and never has to
+copy long text between calls. If the model skips a step, a **deterministic fallback** completes it.
+The response's `steps` and `mode` fields show which steps the agent chose and which the fallback
+ran, so the reasoning is visible in the demo.
+
+---
+
+## Setup
+
+**Prerequisites:** Docker Desktop, [Ollama](https://ollama.com/download), and Python 3.11+ (only needed for local runs).
+
+```powershell
+ollama pull llama3.2:3b
+```
+
+### Option A: Docker Compose (recommended for the demo)
+
+```powershell
+copy .env.example .env
+docker compose up --build
+```
+
+Then open http://localhost:8000/docs.
+
+### Option B: run locally without Docker
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements-dev.txt
+.\scripts\run_local.ps1
+```
+
+### Quick test
+
+```powershell
+python scripts/smoke_test.py "electric vehicles"
+```
+
+---
+
+## API
+
+`POST http://localhost:8000/api/digest`
+
+```json
+{ "topic": "electric vehicles" }
+```
+
+Response (shortened):
+
+```json
+{
+  "topic": "electric vehicles",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "positive",
+  "digest": [
+    { "bullet": "...", "sentiment": "positive", "phrase": "..." }
+  ],
+  "headlines": [ { "title": "...", "source": "...", "link": "..." } ],
+  "steps": [
+    { "tool": "fetch_news", "called_by": "agent", "detail": "topic='electric vehicles', 10 headlines" },
+    { "tool": "summarize_headlines", "called_by": "agent", "detail": "5 bullets" },
+    { "tool": "tag_sentiment", "called_by": "agent", "detail": "overall=positive" }
+  ],
+  "latency_ms": 8421,
+  "cached": false
+}
+```
+
+**Graceful fallback:** a topic with no news (e.g. `"qwxzplk"`) returns `digest: []` and
+`message: "I couldn't find any recent news on that topic..."` instead of made-up content.
+
+The Postman collection is in [`postman/news-digest.postman_collection.json`](postman/news-digest.postman_collection.json).
+
+---
+
+## Definition of Done tracker
+
+| DoD | Marks | Requirement | Where | Status |
+|---|---|---|---|---|
+| 1 | 3 | RSS data loaded, cleaned, de-duplicated (show sample output) | `news-service` | ⬜ |
+| 2 | 3 | SLM loads locally and answers a test prompt | Ollama + `summarizer-service` | ⬜ |
+| 3 | 5 | Agent fetches live headlines via the tool, writes a 5-bullet digest, tags sentiment with a phrase per bullet | `agent-service` | ⬜ |
+| 4 | 5 | REST API microservice tested in Postman | `gateway` + collection | ⬜ |
+| 5 | 4 | README + 5-min demo: setup, 3 real queries, 1 failure case | this file + [`tests/test-topics.md`](tests/test-topics.md) | ⬜ |
+
+---
+
+## Work split and Git workflow
+
+| Task | Owner |
+|---|---|
+| news-service: RSS fetch, cleaning, sample output for DoD 1 | Ronit |
+| gateway, Docker Compose, health checks, Postman collection | Ronit |
+| summarizer-service + sentiment-service prompts and testing | Krish |
+| agent-service: LangGraph agent, fallback, step trace | Krish |
+| Run the 10 test topics and fill [`tests/test-topics.md`](tests/test-topics.md) | Both |
+| README screenshots and demo rehearsal | Both |
+
+- `main` always works; never push broken code to it.
+- Work on a branch per task, e.g. `feature/news-service` or `feature/agent`.
+- Open a pull request and have the other person review it before merging.
+
+---
+
+## Demo script (5 minutes)
+
+1. **Architecture (1 min):** walk through the diagram and the 5 services.
+2. **Startup (30 s):** run `docker compose up`, then open `GET /api/health` to show every service is up.
+3. **Three live queries (2.5 min):** in Postman, run topics such as *electric vehicles*, *ISRO*
+   and *stock market*. Point out the `steps` field (the agent calling each tool) and the sentiment
+   phrases. Repeat one query to show `cached: true` and the lower latency.
+4. **Failure case (1 min):** send a nonsense topic and show the graceful fallback message.

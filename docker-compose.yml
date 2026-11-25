@@ -1,0 +1,67 @@
+name: news-digest-agent
+
+# Ollama runs on the host machine (uses your GPU directly); containers reach it
+# through host.docker.internal. Override OLLAMA_BASE_URL / MODEL_NAME in .env.
+x-llm-env: &llm-env
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  MODEL_NAME: ${MODEL_NAME:-llama3.2:3b}
+
+x-service-urls: &service-urls
+  AGENT_SERVICE_URL: http://agent-service:8000
+  NEWS_SERVICE_URL: http://news-service:8000
+  SUMMARIZER_SERVICE_URL: http://summarizer-service:8000
+  SENTIMENT_SERVICE_URL: http://sentiment-service:8000
+
+x-healthcheck: &healthcheck
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+  interval: 10s
+  timeout: 3s
+  retries: 5
+  start_period: 5s
+
+x-host-gateway: &host-gateway
+  - "host.docker.internal:host-gateway"
+
+services:
+  gateway:
+    build: ./services/gateway
+    ports: ["8000:8000"]
+    environment:
+      <<: [*llm-env, *service-urls]
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+    extra_hosts: *host-gateway
+    healthcheck: *healthcheck
+    depends_on:
+      agent-service: { condition: service_healthy }
+
+  agent-service:
+    build: ./services/agent-service
+    ports: ["8001:8000"]
+    environment:
+      <<: [*llm-env, *service-urls]
+      NEWS_LIMIT: ${NEWS_LIMIT:-10}
+    extra_hosts: *host-gateway
+    healthcheck: *healthcheck
+    depends_on:
+      news-service: { condition: service_healthy }
+      summarizer-service: { condition: service_healthy }
+      sentiment-service: { condition: service_healthy }
+
+  news-service:
+    build: ./services/news-service
+    ports: ["8002:8000"]
+    healthcheck: *healthcheck
+
+  summarizer-service:
+    build: ./services/summarizer-service
+    ports: ["8003:8000"]
+    environment: *llm-env
+    extra_hosts: *host-gateway
+    healthcheck: *healthcheck
+
+  sentiment-service:
+    build: ./services/sentiment-service
+    ports: ["8004:8000"]
+    environment: *llm-env
+    extra_hosts: *host-gateway
+    healthcheck: *healthcheck

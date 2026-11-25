@@ -1,0 +1,67 @@
+{
+  "info": {
+    "name": "News Digest Agent (CSL374 Project 7)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8000" },
+    { "key": "news", "value": "http://localhost:8002" }
+  ],
+  "item": [
+    {
+      "name": "1. Health (all services)",
+      "request": { "method": "GET", "url": "{{gateway}}/api/health" }
+    },
+    {
+      "name": "2. Digest - electric vehicles",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"electric vehicles\"\n}" },
+        "url": "{{gateway}}/api/digest"
+      }
+    },
+    {
+      "name": "3. Digest - same topic again (cache hit)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"electric vehicles\"\n}" },
+        "url": "{{gateway}}/api/digest"
+      }
+    },
+    {
+      "name": "4. Digest - ISRO",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"ISRO\"\n}" },
+        "url": "{{gateway}}/api/digest"
+      }
+    },
+    {
+      "name": "5. Failure case - no news found",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"qwxzplk\"\n}" },
+        "url": "{{gateway}}/api/digest"
+      }
+    },
+    {
+      "name": "6. news-service directly (DoD 1 sample output)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{news}}/news?topic=electric vehicles&limit=5",
+          "host": ["{{news}}"],
+          "path": ["news"],
+          "query": [
+            { "key": "topic", "value": "electric vehicles" },
+            { "key": "limit", "value": "5" }
+          ]
+        }
+      }
+    }
+  ]
+}
