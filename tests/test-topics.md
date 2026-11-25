@@ -3,6 +3,8 @@
 Run each topic through `POST /api/digest`. Record the result and paste the real outputs for
 3 of them into the README before the demo.
 
+**Split equally:** Krish runs topics 1–5, Ronit runs topics 6–10, and each fills in their own rows.
+
 | # | Topic | Headlines fetched | 5 bullets? | Sentiment + phrase on every bullet? | Mode | Notes |
 |---|---|---|---|---|---|---|
 | 1 | electric vehicles | | | | | |

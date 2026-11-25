@@ -8,11 +8,11 @@ $python = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) { $python = "python" }
 
 $services = @(
-    @{ Name = "news-service";       Port = 8002 },
-    @{ Name = "summarizer-service"; Port = 8003 },
-    @{ Name = "sentiment-service";  Port = 8004 },
-    @{ Name = "agent-service";      Port = 8001 },
-    @{ Name = "gateway";            Port = 8000 }
+    @{ Name = "news-service";       Port = 8102 },
+    @{ Name = "summarizer-service"; Port = 8103 },
+    @{ Name = "sentiment-service";  Port = 8104 },
+    @{ Name = "agent-service";      Port = 8101 },
+    @{ Name = "gateway";            Port = 8100 }
 )
 
 foreach ($s in $services) {

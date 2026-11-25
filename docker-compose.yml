@@ -25,7 +25,7 @@ x-host-gateway: &host-gateway
 services:
   gateway:
     build: ./services/gateway
-    ports: ["8000:8000"]
+    ports: ["8100:8000"]
     environment:
       <<: [*llm-env, *service-urls]
       CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
@@ -36,7 +36,7 @@ services:
 
   agent-service:
     build: ./services/agent-service
-    ports: ["8001:8000"]
+    ports: ["8101:8000"]
     environment:
       <<: [*llm-env, *service-urls]
       NEWS_LIMIT: ${NEWS_LIMIT:-10}
@@ -49,19 +49,19 @@ services:
 
   news-service:
     build: ./services/news-service
-    ports: ["8002:8000"]
+    ports: ["8102:8000"]
     healthcheck: *healthcheck
 
   summarizer-service:
     build: ./services/summarizer-service
-    ports: ["8003:8000"]
+    ports: ["8103:8000"]
     environment: *llm-env
     extra_hosts: *host-gateway
     healthcheck: *healthcheck
 
   sentiment-service:
     build: ./services/sentiment-service
-    ports: ["8004:8000"]
+    ports: ["8104:8000"]
     environment: *llm-env
     extra_hosts: *host-gateway
     healthcheck: *healthcheck

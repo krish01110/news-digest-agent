@@ -6,7 +6,7 @@ import json
 import sys
 import urllib.request
 
-GATEWAY = "http://localhost:8000"
+GATEWAY = "http://localhost:8100"
 
 
 def call(method: str, path: str, body: dict | None = None) -> dict:

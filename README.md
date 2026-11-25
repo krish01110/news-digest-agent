@@ -9,8 +9,10 @@ decides which microservice to call at each step.
 
 | Team member | Role |
 |---|---|
-| Krish | Agent + AI services (agent-service, summarizer-service, sentiment-service) |
-| Ronit | Data + platform (news-service, gateway, Docker Compose, Postman) |
+| Krish | agent-service, summarizer-service, Docker Compose · leads DoD 2 and DoD 3 |
+| Ronit | news-service, sentiment-service, gateway and Postman · leads DoD 1 and DoD 4 |
+
+The work is split **equally**: each member leads 8 of the DoD marks and shares DoD 5 (4 marks) equally.
 
 ---
 
@@ -18,11 +20,11 @@ decides which microservice to call at each step.
 
 ```mermaid
 flowchart LR
-    C[Client / Postman] -->|POST /api/digest| G[gateway :8000<br/>routing · cache · health]
-    G --> A[agent-service :8001<br/>LangGraph ReAct agent]
-    A -->|tool: fetch_news| N[news-service :8002<br/>RSS fetch + clean]
-    A -->|tool: summarize_headlines| S[summarizer-service :8003<br/>5-bullet digest]
-    A -->|tool: tag_sentiment| T[sentiment-service :8004<br/>label + phrase]
+    C[Client / Postman] -->|POST /api/digest| G[gateway :8100<br/>routing · cache · health]
+    G --> A[agent-service :8101<br/>LangGraph ReAct agent]
+    A -->|tool: fetch_news| N[news-service :8102<br/>RSS fetch + clean]
+    A -->|tool: summarize_headlines| S[summarizer-service :8103<br/>5-bullet digest]
+    A -->|tool: tag_sentiment| T[sentiment-service :8104<br/>label + phrase]
     N --> R[(Google News RSS)]
     A -.-> O[(Ollama · llama3.2:3b)]
     S -.-> O
@@ -31,11 +33,11 @@ flowchart LR
 
 | Service | Port | Responsibility | Key endpoint |
 |---|---|---|---|
-| `gateway` | 8000 | Single entry point, response caching, aggregated health | `POST /api/digest`, `GET /api/health` |
-| `agent-service` | 8001 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
-| `news-service` | 8002 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
-| `summarizer-service` | 8003 | SLM turns headlines into a 5-bullet digest (grounded, no invented facts) | `POST /summarize` |
-| `sentiment-service` | 8004 | SLM tags each bullet's sentiment with a supporting phrase | `POST /sentiment` |
+| `gateway` | 8100 | Single entry point, response caching, aggregated health | `POST /api/digest`, `GET /api/health` |
+| `agent-service` | 8101 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
+| `news-service` | 8102 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
+| `summarizer-service` | 8103 | SLM turns headlines into a 5-bullet digest (grounded, no invented facts) | `POST /summarize` |
+| `sentiment-service` | 8104 | SLM tags each bullet's sentiment with a supporting phrase | `POST /sentiment` |
 
 Every service is independent: its own code, `requirements.txt`, `Dockerfile` and `/health` endpoint.
 They communicate only over REST.
@@ -66,7 +68,7 @@ copy .env.example .env
 docker compose up --build
 ```
 
-Then open http://localhost:8000/docs.
+Then open http://localhost:8100/docs.
 
 ### Option B: run locally without Docker
 
@@ -86,7 +88,7 @@ python scripts/smoke_test.py "electric vehicles"
 
 ## API
 
-`POST http://localhost:8000/api/digest`
+`POST http://localhost:8100/api/digest`
 
 ```json
 { "topic": "electric vehicles" }
@@ -126,7 +128,7 @@ The Postman collection is in [`postman/news-digest.postman_collection.json`](pos
 | DoD | Marks | Requirement | Where | Status |
 |---|---|---|---|---|
 | 1 | 3 | RSS data loaded, cleaned, de-duplicated (show sample output) | `news-service` | ⬜ |
-| 2 | 3 | SLM loads locally and answers a test prompt | Ollama + `summarizer-service` | ⬜ |
+| 2 | 3 | SLM loads locally and answers a test prompt | Ollama + `summarizer-service` · [screenshot](docs/screenshots/dod2-ollama-test-prompt.png) | ✅ |
 | 3 | 5 | Agent fetches live headlines via the tool, writes a 5-bullet digest, tags sentiment with a phrase per bullet | `agent-service` | ⬜ |
 | 4 | 5 | REST API microservice tested in Postman | `gateway` + collection | ⬜ |
 | 5 | 4 | README + 5-min demo: setup, 3 real queries, 1 failure case | this file + [`tests/test-topics.md`](tests/test-topics.md) | ⬜ |
@@ -135,14 +137,17 @@ The Postman collection is in [`postman/news-digest.postman_collection.json`](pos
 
 ## Work split and Git workflow
 
-| Task | Owner |
-|---|---|
-| news-service: RSS fetch, cleaning, sample output for DoD 1 | Ronit |
-| gateway, Docker Compose, health checks, Postman collection | Ronit |
-| summarizer-service + sentiment-service prompts and testing | Krish |
-| agent-service: LangGraph agent, fallback, step trace | Krish |
-| Run the 10 test topics and fill [`tests/test-topics.md`](tests/test-topics.md) | Both |
-| README screenshots and demo rehearsal | Both |
+| | Krish | Ronit |
+|---|---|---|
+| **Services owned** | `agent-service` (agent loop, fallback, step trace) and `summarizer-service` (digest prompt) | `news-service` (RSS fetch, cleaning, backup feed) and `sentiment-service` (label and phrase prompt) |
+| **Platform** | Docker Compose, health checks, `.env` config | `gateway` (routing, cache, aggregated health) and Postman collection |
+| **DoD lead** | DoD 2 (3 marks) and DoD 3 (5 marks) = 8 | DoD 1 (3 marks) and DoD 4 (5 marks) = 8 |
+| **DoD 5 (4 marks, shared)** | Setup section, architecture diagram, failure case | API section, Postman screenshots, sample outputs |
+| **Test topics** ([sheet](tests/test-topics.md)) | Topics 1–5 | Topics 6–10 |
+| **Demo** | Parts 1 and 3 (architecture, live agent queries) | Parts 2 and 4 (startup and health, failure case) |
+
+Each member must be able to explain **their own services in the viva**, and know at a high level how
+the other member's services work.
 
 - `main` always works; never push broken code to it.
 - Work on a branch per task, e.g. `feature/news-service` or `feature/agent`.
@@ -152,9 +157,9 @@ The Postman collection is in [`postman/news-digest.postman_collection.json`](pos
 
 ## Demo script (5 minutes)
 
-1. **Architecture (1 min):** walk through the diagram and the 5 services.
-2. **Startup (30 s):** run `docker compose up`, then open `GET /api/health` to show every service is up.
-3. **Three live queries (2.5 min):** in Postman, run topics such as *electric vehicles*, *ISRO*
+1. **Architecture (1 min, Krish):** walk through the diagram and the 5 services.
+2. **Startup (30 s, Ronit):** run `docker compose up`, then open `GET /api/health` to show every service is up.
+3. **Three live queries (2.5 min, Krish):** in Postman, run topics such as *electric vehicles*, *ISRO*
    and *stock market*. Point out the `steps` field (the agent calling each tool) and the sentiment
    phrases. Repeat one query to show `cached: true` and the lower latency.
-4. **Failure case (1 min):** send a nonsense topic and show the graceful fallback message.
+4. **Failure case (1 min, Ronit):** send a nonsense topic and show the graceful fallback message.

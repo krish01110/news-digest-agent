@@ -9,12 +9,12 @@ from pydantic import BaseModel, Field
 
 app = FastAPI(title="News Digest API Gateway", version="0.1.0")
 
-AGENT_URL = os.getenv("AGENT_SERVICE_URL", "http://localhost:8001")
+AGENT_URL = os.getenv("AGENT_SERVICE_URL", "http://localhost:8101")
 SERVICES = {
     "agent-service": AGENT_URL,
-    "news-service": os.getenv("NEWS_SERVICE_URL", "http://localhost:8002"),
-    "summarizer-service": os.getenv("SUMMARIZER_SERVICE_URL", "http://localhost:8003"),
-    "sentiment-service": os.getenv("SENTIMENT_SERVICE_URL", "http://localhost:8004"),
+    "news-service": os.getenv("NEWS_SERVICE_URL", "http://localhost:8102"),
+    "summarizer-service": os.getenv("SUMMARIZER_SERVICE_URL", "http://localhost:8103"),
+    "sentiment-service": os.getenv("SENTIMENT_SERVICE_URL", "http://localhost:8104"),
 }
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "300"))
@@ -32,11 +32,12 @@ async def digest(req: DigestRequest):
     topic = req.topic.strip()
     key = topic.lower()
 
+    started = time.perf_counter()
     cached = _cache.get(key)
     if cached and time.time() - cached[0] < CACHE_TTL:
-        return {**cached[1], "cached": True}
+        latency = round((time.perf_counter() - started) * 1000)
+        return {**cached[1], "cached": True, "latency_ms": latency}
 
-    started = time.perf_counter()
     try:
         async with httpx.AsyncClient(timeout=300) as client:
             r = await client.post(f"{AGENT_URL}/digest", json={"topic": topic})

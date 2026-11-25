@@ -22,9 +22,9 @@ log = logging.getLogger("agent")
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 MODEL_NAME = os.getenv("MODEL_NAME", "llama3.2:3b")
-NEWS_URL = os.getenv("NEWS_SERVICE_URL", "http://localhost:8002")
-SUMMARIZER_URL = os.getenv("SUMMARIZER_SERVICE_URL", "http://localhost:8003")
-SENTIMENT_URL = os.getenv("SENTIMENT_SERVICE_URL", "http://localhost:8004")
+NEWS_URL = os.getenv("NEWS_SERVICE_URL", "http://localhost:8102")
+SUMMARIZER_URL = os.getenv("SUMMARIZER_SERVICE_URL", "http://localhost:8103")
+SENTIMENT_URL = os.getenv("SENTIMENT_SERVICE_URL", "http://localhost:8104")
 NEWS_LIMIT = int(os.getenv("NEWS_LIMIT", "10"))
 DIGEST_BULLETS = 5
 
@@ -39,7 +39,9 @@ NO_NEWS_MESSAGE = "I couldn't find any recent news on that topic. Try a broader 
 
 
 def run_digest(topic: str) -> dict:
-    state: dict = {"caller": "agent", "headlines": [], "bullets": [], "sentiment": None, "steps": []}
+    state: dict = {
+        "caller": "agent", "fetched": False, "headlines": [], "bullets": [], "sentiment": None, "steps": []
+    }
 
     def record(tool_name: str, detail: str) -> None:
         state["steps"].append({"tool": tool_name, "called_by": state["caller"], "detail": detail})
@@ -50,6 +52,7 @@ def run_digest(topic: str) -> dict:
         r = httpx.get(f"{NEWS_URL}/news", params={"topic": topic, "limit": NEWS_LIMIT}, timeout=20)
         r.raise_for_status()
         state["headlines"] = r.json()
+        state["fetched"] = True
         record("fetch_news", f"topic={topic!r}, {len(state['headlines'])} headlines")
         if not state["headlines"]:
             return "No headlines found for this topic."
@@ -61,7 +64,11 @@ def run_digest(topic: str) -> dict:
             return "No headlines yet. Call fetch_news first."
         payload = {
             "topic": topic,
-            "headlines": [h["title"] for h in state["headlines"]],
+            # Include the source so the model has context (e.g. which country/region).
+            "headlines": [
+                f"{h['title']} ({h['source']})" if h.get("source") else h["title"]
+                for h in state["headlines"]
+            ],
             "bullets": DIGEST_BULLETS,
         }
         r = httpx.post(f"{SUMMARIZER_URL}/summarize", json=payload, timeout=180)
@@ -95,7 +102,7 @@ def run_digest(topic: str) -> dict:
 
     # 2. Deterministic fallback for any step the agent skipped.
     state["caller"] = "fallback"
-    if not state["headlines"]:
+    if not state["fetched"]:
         fetch_news(topic)
     if not state["headlines"]:
         return _response(topic, state, message=NO_NEWS_MESSAGE)

@@ -4,8 +4,8 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "gateway", "value": "http://localhost:8000" },
-    { "key": "news", "value": "http://localhost:8002" }
+    { "key": "gateway", "value": "http://localhost:8100" },
+    { "key": "news", "value": "http://localhost:8102" }
   ],
   "item": [
     {
