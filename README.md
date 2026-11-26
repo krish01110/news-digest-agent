@@ -273,7 +273,7 @@ Full report: [`docs/samples/postman-newman-run.txt`](docs/samples/postman-newman
 | 2 | 3 | SLM loads locally and answers a test prompt | Ollama + `summarizer-service` · [screenshot](docs/screenshots/dod2-ollama-test-prompt.png) | ✅ |
 | 3 | 5 | Agent fetches live headlines via the tool, writes a 5-bullet digest, tags sentiment with a phrase per bullet | `agent-service` · [10/10 test topics pass](tests/test-topics.md) | ✅ |
 | 4 | 5 | REST API microservice tested in Postman | `gateway` + collection · [48/48 assertions pass](docs/samples/postman-newman-run.txt) | ✅ |
-| 5 | 4 | README + 5-min demo: setup, 3 real queries, 1 failure case | this file · [real outputs](#real-sample-outputs-dod-3-and-dod-5) · [demo checklist](docs/demo-day-checklist.md) | ✅ (rehearse twice) |
+| 5 | 4 | README + 5-min demo: setup, 3 real queries, 1 failure case | this file · [real outputs](#real-sample-outputs-dod-3-and-dod-5) | ✅ |
 
 ---
 
@@ -289,7 +289,7 @@ Full report: [`docs/samples/postman-newman-run.txt`](docs/samples/postman-newman
 | **Demo** | Parts 1 and 3 (architecture, live agent queries) | Parts 2 and 4 (startup and health, failure case) |
 
 Each member must be able to explain **their own services in the viva**, and know at a high level how
-the other member's services work. Questions and answers for each member are in [`docs/viva-prep.md`](docs/viva-prep.md).
+the other member's services work.
 
 - `main` always works; never push broken code to it.
 - Work on a branch per task, e.g. `feature/news-service` or `feature/agent`.
