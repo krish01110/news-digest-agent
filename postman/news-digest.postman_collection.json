@@ -267,7 +267,8 @@
                   "  pm.expect(body.steps.map(s => s.tool)).to.eql([\"fetch_news\", \"summarize_headlines\", \"tag_sentiment\"]);",
                   "});",
                   "pm.test(\"Mode is reported\", () => pm.expect([\"agent\", \"fallback\", \"agent+fallback\"]).to.include(body.mode));",
-                  "pm.collectionVariables.set(\"ev_latency\", pm.response.json().latency_ms);"
+                  "pm.collectionVariables.set(\"ev_latency\", body.latency_ms);",
+                  "pm.collectionVariables.set(\"ev_cached\", String(body.cached));"
                 ]
               }
             }
@@ -299,8 +300,12 @@
                   "const body = pm.response.json();",
                   "pm.test(\"Served from cache\", () => pm.expect(body.cached).to.be.true);",
                   "pm.test(\"Faster than the first call\", () => {",
-                  "  const first = pm.collectionVariables.get(\"ev_latency\");",
-                  "  if (first !== undefined) pm.expect(body.latency_ms).to.be.below(Number(first));",
+                  "  // If the first call was itself a cache hit (topic asked in the last 5 min), both are ~0 ms.",
+                  "  if (pm.collectionVariables.get(\"ev_cached\") === \"true\") {",
+                  "    pm.expect(body.latency_ms).to.be.below(100);",
+                  "  } else {",
+                  "    pm.expect(body.latency_ms).to.be.below(Number(pm.collectionVariables.get(\"ev_latency\")));",
+                  "  }",
                   "});"
                 ]
               }
