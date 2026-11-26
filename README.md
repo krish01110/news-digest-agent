@@ -1,6 +1,5 @@
 # News Digest & Sentiment Agent
 
-**CSL374 – Microservice Based Applications · Project 7 (Agentic)**
 
 Give it a topic and it fetches live headlines, writes a 5-bullet digest, and tags each bullet
 **positive / neutral / negative** with a supporting phrase. A small language model (Llama-3.2-3B
@@ -201,15 +200,80 @@ How the feed is cleaned:
 
 ---
 
+## Real sample outputs (DoD 3 and DoD 5)
+
+Three live queries through `POST /api/digest` on 26 Nov 2026 (Llama-3.2-3B on an RTX 4060 laptop).
+All 10 test topics and their results are in [`tests/test-topics.md`](tests/test-topics.md).
+
+#### Electric vehicles · mode `agent` · overall **positive** · 36.4 s
+
+| # | Bullet | Sentiment | Supporting phrase |
+|---|---|---|---|
+| 1 | Electric vehicles have reached a record 31% share of global passenger vehicle sales, according to a recent report. | positive | "record 31% share" |
+| 2 | Chinese EV firm predicts that robots could be doing household chores in just 1-2 years. | neutral | "1-2 years" |
+| 3 | Suzuki is set to launch its Ignis EV in Europe by summer 2027. | neutral | "set to launch" |
+| 4 | Royal Enfield has signed a ₹1,000 crore MoU with the Tamil Nadu government to expand its EV business. | positive | "expand its EV business" |
+| 5 | India is witnessing a surge in electric vehicle adoption, with several companies, including Hindustan Zinc and IIT Madras, working on EV prototypes. | positive | "surge in electric vehicle adoption" |
+
+Agent steps: `fetch_news` (agent) → `summarize_headlines` (agent) → `tag_sentiment` (agent). [Full response](docs/samples/digest-01-electric-vehicles.json)
+
+#### Climate change · mode `agent` · overall **negative** · 31.4 s
+
+| # | Bullet | Sentiment | Supporting phrase |
+|---|---|---|---|
+| 1 | COP31 reveals that climate risks outpace global action, according to the UN Chief. | negative | "climate risks outpace global action" |
+| 2 | Climate change is causing deforestation and habitat loss for certain species, including a colorful bird. | negative | "habitat loss" |
+| 3 | The peregrine falcon's habitat could expand by 74% due to climate change. | neutral | "expand by 74%" |
+| 4 | Global warming is accelerating faster than ever recorded, scientists confirm. | negative | "accelerating faster than ever recorded" |
+| 5 | Climate change is a growing health emergency, according to the Lancet Countdown. | negative | "growing health emergency" |
+
+Agent steps: `fetch_news` (agent) → `summarize_headlines` (agent) → `tag_sentiment` (agent). [Full response](docs/samples/digest-04-climate-change.json)
+
+#### Stock market · mode `agent+fallback` · overall **positive** · 21.4 s
+
+| # | Bullet | Sentiment | Supporting phrase |
+|---|---|---|---|
+| 1 | The Indian stock market closed 400 points higher, with tech shares leading the rally. | positive | "400 points higher" |
+| 2 | The US stock market saw a mixed day, with the Dow rising and the Nasdaq falling due to an AI selloff. | neutral | "mixed day" |
+| 3 | The Dow made a stunning rebound, wiping out a 1,100-point loss from the previous day. | positive | "stunning rebound" |
+| 4 | The NSE surpassed Deutsche Boerse and the London Stock Exchange to become the third-largest stock exchange by market cap. | positive | "The NSE surpassed Deutsche Boerse" |
+| 5 | The NSE shares hit a record high, with the market valuation reaching Rs 5.88 lakh crore. | positive | "record high" |
+
+Agent steps: `fetch_news` (agent) → `summarize_headlines` (fallback) → `tag_sentiment` (fallback). [Full response](docs/samples/digest-03-stock-market.json)
+
+Here the agent stopped after fetching the news, and the **deterministic fallback** completed the
+remaining two steps. The user still gets a full digest, and `mode` and `steps` show exactly what happened.
+
+#### Failure case: no news for the topic
+
+`POST /api/digest` with `{"topic": "qwxzplk"}` returns `200` with no invented content:
+
+```json
+{
+  "topic": "qwxzplk",
+  "message": "I couldn't find any recent news on that topic. Try a broader or different keyword.",
+  "digest": [],
+  "steps": [ { "tool": "fetch_news", "called_by": "agent", "detail": "topic='qwxzplk', 0 headlines" } ],
+  "cached": false
+}
+```
+
+### Postman run (DoD 4)
+
+The full collection passes: **12 requests, 48 assertions, 0 failures** (newman, 26 Nov 2026).
+Full report: [`docs/samples/postman-newman-run.txt`](docs/samples/postman-newman-run.txt).
+
+---
+
 ## Definition of Done tracker
 
 | DoD | Marks | Requirement | Where | Status |
 |---|---|---|---|---|
 | 1 | 3 | RSS data loaded, cleaned, de-duplicated (show sample output) | `news-service` · [sample output](#news-service-sample-output-dod-1) | ✅ |
 | 2 | 3 | SLM loads locally and answers a test prompt | Ollama + `summarizer-service` · [screenshot](docs/screenshots/dod2-ollama-test-prompt.png) | ✅ |
-| 3 | 5 | Agent fetches live headlines via the tool, writes a 5-bullet digest, tags sentiment with a phrase per bullet | `agent-service` | ⬜ |
-| 4 | 5 | REST API microservice tested in Postman | `gateway` + collection (test scripts on every request) | 🟡 no-SLM folder checked; full run + screenshots need Ollama |
-| 5 | 4 | README + 5-min demo: setup, 3 real queries, 1 failure case | this file + [`tests/test-topics.md`](tests/test-topics.md) | ⬜ |
+| 3 | 5 | Agent fetches live headlines via the tool, writes a 5-bullet digest, tags sentiment with a phrase per bullet | `agent-service` · [10/10 test topics pass](tests/test-topics.md) | ✅ |
+| 4 | 5 | REST API microservice tested in Postman | `gateway` + collection · [48/48 assertions pass](docs/samples/postman-newman-run.txt) | ✅ |
+| 5 | 4 | README + 5-min demo: setup, 3 real queries, 1 failure case | this file · [real outputs](#real-sample-outputs-dod-3-and-dod-5) · [demo checklist](docs/demo-day-checklist.md) | ✅ (rehearse twice) |
 
 ---
 
@@ -225,7 +289,7 @@ How the feed is cleaned:
 | **Demo** | Parts 1 and 3 (architecture, live agent queries) | Parts 2 and 4 (startup and health, failure case) |
 
 Each member must be able to explain **their own services in the viva**, and know at a high level how
-the other member's services work.
+the other member's services work. Questions and answers for each member are in [`docs/viva-prep.md`](docs/viva-prep.md).
 
 - `main` always works; never push broken code to it.
 - Work on a branch per task, e.g. `feature/news-service` or `feature/agent`.

@@ -1,0 +1,114 @@
+{
+  "topic": "cricket world cup",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "positive",
+  "digest": [
+    {
+      "bullet": "New Zealand defeated West Indies in the 4th quarter-final of the 2015 ICC Cricket World Cup.",
+      "sentiment": "neutral",
+      "phrase": "defeated West Indies"
+    },
+    {
+      "bullet": "The 2027 World Cup will feature a match at Victoria Falls, marking the first official match at the venue.",
+      "sentiment": "positive",
+      "phrase": "first official match"
+    },
+    {
+      "bullet": "Mohammed Shami is prioritizing fitness over World Cup ambitions, focusing on staying in top form.",
+      "sentiment": "neutral",
+      "phrase": "staying in top form"
+    },
+    {
+      "bullet": "The ICC Men's Cricket World Cup Qualifier Playoff features multiple squads competing for a spot in the main tournament.",
+      "sentiment": "neutral",
+      "phrase": "competing for a spot"
+    },
+    {
+      "bullet": "The 2027 World Cup is expected to have a larger format, but with some teams potentially facing reduced participation.",
+      "sentiment": "neutral",
+      "phrase": "larger format"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "NZ vs WI, 4th Quarter-Final, ICC Cricket World Cup 2015 - Scorecard",
+      "source": "Cricbuzz",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNWVVNcmhUZ1hvdTZhZGRZZzVsQ2k3ZWs4aU5NZ0VTNGp0Z0FnbXI5QXdXdGc3ejlTRXl2cHZ6YWRwLU0yT3EzVHVUQkt5Q2dnMVI2YnhSZW1zTVc3WTRSQlBnQy1kNnU5aWxsc3hIMTlfdVpkYzl5VVFrWDd2RDUxME9pbmdubDlvdm8zdVlub05BeHM4QkxkUElRLUFHXzdlSWxIeUlFU195bm8?oc=5",
+      "published": "Thu, 26 Nov 2026 15:02:31 GMT"
+    },
+    {
+      "title": "2027 World Cup venue at Victoria Falls stages first official match",
+      "source": "Cricinfo",
+      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPZWFPOVBWb3l6SnZZUFhMUjJCa3VfZW1MdzNYXzZiYkhtcVZLOTkzWVd5S28xdTlGZ0xFMnlJaDJsa0g4VkpmV3F5dUV5dTduM2RlRzIyNWtPUWxPMU8xMDRDWjBVVGdIWjZIbUMtNGt4LVBKTU5UOWdNOGdRa2FONkpuRGh0MFVPMGsyc0d3YWZfN1lYN3F6NjEtcnhNdXEtTWd6cUhEWXVkZGVoVG5ocTJxelZyRVh6LXI4TDN4QzJCMlhManN3UzZsNlM1Yi1o0gHiAUFVX3lxTFBBU3NZLXZyTTY0bm80RG9aelBmMEY4aWdRT2JIWGo3bkRCdHdSM1BCTXAzU1kza1lQOUJmeFlfOFQxTVVhamg4YWJzR0VxTFB4OVNZcGVSaDB1Sl92ZlhDWFpYU3dSOUFucFRqSktibnJPbC1BZlZnbEw3SXFHVVJ2ZVdFWVp5NnljMzZ2ZzFRMkFOaFVVNFdKTWV3QzMxbC12dmlfU25zNHVGLTZnYmFkQXZwZVBtQnpWTnBoRXF5Sm5iT0VaNWttU0tuQjl4QVg1ZDE5azZrRmI3YUlYcWMxRUE?oc=5",
+      "published": "Thu, 26 Nov 2026 16:14:57 GMT"
+    },
+    {
+      "title": "Mohammed Shami keeps World Cup ambitions aside, focuses on staying fit and playing on",
+      "source": "Rediff.com",
+      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPemlRbzhZZU5hWm5MVVlkTkhZd3EzVWxoZkcxQk85d2lHeGt1WWVpSkZ4X0N1ZkFXRXlqZWhVeVN1RmpDQkM5aFE3RzUyNGs1ZUNLUk5BZWhrN0EyVU5TXzdkVVluWXhGRHBQWFZkR2RGSWpGSVk0SV9BQkR5dmpMTXhtVl9KX1Vmel9TdlhPTzBVZkZvNDl1Vl95WVUxWVYyVmlGNmlEQW55eHZKX0Q1a1NaSDNCUFNxVmZIbi1IdXNLaXRYSzlEU3hhS0lLOWZC0gHTAUFVX3lxTFB1SFhZLWdZcGY2a1phS0lrbW9uR1lmck4tYzgxMjlqcWxCTzhBcUsxWHpudlNDeG8xYmxta3NqeVVXTEQwQkhzZkg2MG05SEpYOGhzMGVnWW1IcndGVlU1d2M2ekFRNWY4VmhjdU1ZYWRfRmVaQzBjN0s0QTFCY1doaVlKVDdRbTYyZG1LRzdSZ1lRUWZqSGVjS3NzYVp0bXRnR1hBalFZdTRmVjJFd2QtX1hxdVU5RFVtRzdPM0djbUl5TE5mVFJUWE1ZaUFLMXA2N28?oc=5",
+      "published": "Thu, 26 Nov 2026 15:26:14 GMT"
+    },
+    {
+      "title": "ICC Men's Cricket World Cup Qualifier Playoff - All the squads",
+      "source": "ICC",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQY3ZBSjhad1hKVlEtYV9keEV3aU9TbXNMV3BkbDliWEdlTWF3RjQ2RHQ2VElVanRQNGNLOXk0VVZpMDBHbDZmajFxU1dJVEdkcUNrTkQ2OUJYSFBUa095dTJYRFhvSXE1d3JrM0xOX2JVRldoYWxuaVpmVUM4dnI0bjEzckh6Y09NTl9WajY5SzlLNk8wZUUyRQ?oc=5",
+      "published": "Thu, 26 Nov 2026 05:32:52 GMT"
+    },
+    {
+      "title": "A bigger cricket World Cup in 2027, but not an equal one",
+      "source": "The Indian Express",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNRGx3VzBCNFh3SGpGTXlYWU5IbmtyTll6TzNVODAtU1llMDF1MTNRY2ZPNy12WVpFUXplc0N6YnhFQzZiN2JPbzAxTUU2b214R05wc1EtVk8tNkFsZXA1WFVSeWlVWFVsa2tMb3ZKVVpJenkyQ25PZHM4T00wWUs3LUsybHdxMUREbWNnelNRUG1va3N2X2VKX2F0YjljZ3dqQkVJdVNEVThCRTZFWGhXY0p1THMzUdIBvAFBVV95cUxNMWVvZnctQTdySGg1aktSWnhDQkdZajB1c25SMG1HRGtVY1VndEtvODI5aW14N3YzQmNicTJVcWc5bFNmbk5mQi15bDFjcWhIOTBydHhvZmZDQXNrOXFIR3JtRDB2aUZuVEtnNzZSYzlUbmtGX255dDBIZFVGNXc4SHNzOHlJd0p6aVdtdDJyZm14N0lWWS15YXEzWTNPdDlaTzRaQTBiVXNpV3RTdG1NYVIydTYxckp5X05oVQ?oc=5",
+      "published": "Thu, 26 Nov 2026 10:39:07 GMT"
+    },
+    {
+      "title": "India Vs Zimbabwe's 2027 ODI World Cup Venue Hosts First Match, Pacers Impress",
+      "source": "News18",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNNUxmMTk2bENieURkdjBnXzFYYjVieG9PbDRJWHA1MXc0NUY5SV95UnhTNEpVUDNsaWZfaTN1ZXA0am5idWJmdEtYTzlteTNYME9DU1hvRXZGZTFjcW1CUlRXNGl3UzZtRmxmY3RrbFYzMkdMN09nNUNjQTFxa25zVW9ZREU1cUhXZmcyUUhFQVdaRWJXR0UxTTdIQ2ZlZlo5Zkhpak9jZ1VwQ3ZoYXRocS1NMndMRWwxc0xXTFFR0gHDAUFVX3lxTFBKRWk2WHZFLThQdEljaUlTWXpmRk8yOEM5eUVYM3k3N3ZGaC16LVZRX0ZnaXM5a0pXbmZpcHNLQmFNdTJUcWZkbDZnVXR1c0o3SUFWeXhySEVZSHdTS2ctb3lqenp6ckRlT25YNzk1NjVuNFdPWFdBZTRhcHJKZTJkTDF4VVpYUzVrRFoyTUVQdFNoVWxCTER2WkpKOFFuZnZqSzFIY0RWeXhtcmdMMDdudmRYZ21PbG5RYXo1dWZkT3pfTQ?oc=5",
+      "published": "Thu, 26 Nov 2026 17:08:28 GMT"
+    },
+    {
+      "title": "Ireland Men set for historic first tour of Pakistan in January 2027",
+      "source": "Cricket World",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQX0JJSml0ZDN3cjhDS0x5VEJnYW5LYi04R3NMVHVjakkxUzNvMEJkWElpNU00TUMzc0pCd2FhQ1phc3A0UWhGaTQtdFpQUm1uSGlkeXhRSVNjZ3hIQ1h6RXlSXzhnWVBFV3RuX0lEdjhLZGxMNFVZWHhmekZsaDZzbzJ4R0RxVld5eFY0X1NUMEVpdW42dmFDOWlxcEZSVHdyVVQ1bF9wOU4xaDQ?oc=5",
+      "published": "Thu, 26 Nov 2026 07:28:50 GMT"
+    },
+    {
+      "title": "Dottin returns as Maroon Warriors chase ICC Women’s Championship points against Pakistan",
+      "source": "Windies",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPaDBiYkVzVGNwdm5YTWdyQW9Vbk1BbmJZeFZ2bkVWSUdZemJKRUlvSHhSN0I3V2hJYlZWeWdMMGpVWW9kb05mU29YT0d6V19kWjhWbFBHcEFKem80U3ZzS2o5T1FRZUM0anllVFNYSUFKdEc3RXZ0V3FsM3EyQkNnckZxYXd2NU5NQ0JGQUJzVlFXc2RNUXRPOEhWMkJvbUN2cGNVNnhGWlRGZW5QT05GOEVWVWpyYnJVbTgzT1B2RFo3QQ?oc=5",
+      "published": "Wed, 25 Nov 2026 16:40:30 GMT"
+    },
+    {
+      "title": "IND vs AUS, Final, ICC Cricket World Cup 2023 - Scorecard",
+      "source": "Cricbuzz",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPX19RVUxfOVBsRzFLVmszbUVlUTk2cm9LTHA0dDVhajlOSmtDOWhCZF9jdlE5ZFN0R3R1YU01X2M0U2FNdjZJNkViQTd0TFMxVVFPTGpmOFFYaGUwLTZ2YmF1UlVrZFFwZzVGYlQyZVR6cHdDZHFnWGdLS1hSSWFFckVhTjdwZVJIaUNjdE9WcFFCMlI5cURoXzYzelJ0UQ?oc=5",
+      "published": "Thu, 26 Nov 2026 14:55:20 GMT"
+    },
+    {
+      "title": "Ireland to tour Pakistan for three ODIs ahead of World Cup 2027 Qualifiers",
+      "source": "Sportstar",
+      "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNQk15WWpfd29zRUpDRnJsNnAxMmJGTlhPWF9tQWRUUGw2REdUXzZoNWZLRXdWR2xhc2p2QjQyb3JmVjV0UTJWcWQxa0tBUFU3dFdrNGZ5eEZXN0tBWV9JRWRrQ1V5VS12V2ZzTGY0SUdLWTY5N0xydGZYVGVUUEI4V2JNeDNOMkZ4ZlgzRWJlTXNkZE4tLWdFQmR1VkQ2MUwybmNsQ29hQW8ydm81WUNmOVhOX0N2TUNiT3dzdGkxUl9VWXBId01MdjFRX0tmUdIB1AFBVV95cUxNaW1lUEM3RkVZRUp6T00wUlBmZ1NBSWJoMHo1RWRTRTI0VjZScXl1ZmR1N3dOWEI5OUJLMllRbFctMVlMVUhJc3Z6MUI2clZTVFNqQllSdTMxVmhXLXdySW03d0ZLN0ZuYUc1X2RaUG5xbEdWb1ZhN3Iwck9tQ0lJaWE5anVnX3FZOS1EcDk4NHRsczZOT1pCTnlqS2Z5OFZZU2tWWTBwaVM5bWV3eVF5NkYwZDNzUEpSdGpYSDBOZTdDbnYyN21vcWJ2WEJIbVBTVWlJSw?oc=5",
+      "published": "Thu, 26 Nov 2026 07:39:28 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='cricket world cup', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=positive"
+    }
+  ],
+  "latency_ms": 37824,
+  "cached": false
+}

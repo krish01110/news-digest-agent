@@ -1,0 +1,114 @@
+{
+  "topic": "startups India",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "positive",
+  "digest": [
+    {
+      "bullet": "India's next wave of technology startups will be highlighted at TiEcon Delhi-NCR 2026.",
+      "sentiment": "positive",
+      "phrase": "next wave of technology startups"
+    },
+    {
+      "bullet": "The startup ecosystem in India is facing challenges, with funding rounds declining in 2026.",
+      "sentiment": "negative",
+      "phrase": "facing challenges"
+    },
+    {
+      "bullet": "Indian protein startups have raised $46 million in funding in 2026.",
+      "sentiment": "neutral",
+      "phrase": "raised $46 million"
+    },
+    {
+      "bullet": "The country's startup scene is diversifying, with 60% of startups coming from Tier II and III cities.",
+      "sentiment": "positive",
+      "phrase": "diversifying"
+    },
+    {
+      "bullet": "TiEcon Delhi-NCR 2026 will bring together 2,000+ founders, investors, and policymakers to discuss the future of Indian startups.",
+      "sentiment": "positive",
+      "phrase": "discuss the future"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "TiEcon Delhi-NCR 2026 to spotlight India's next wave of technology startups",
+      "source": "ET Entrepreneur",
+      "link": "https://news.google.com/rss/articles/CBMikgJBVV95cUxOcFpxODkzbG5YMVIyMVQwWmhGWnhMYzNfa1RjbjFYVUtnaWxhYTkwandLeF8zUFpzeERJTHRsR3lvdEFZRmJ5ZWw5QzdkZFFYMGkydXd2YWNwcGhwc0FqRi1tZlZGT3hmek40Y0dWX1Y1bUt3ZEd6UGRQQi1tUHo5cHBxYWliZVNlaUprTnNvY21zTTdoVmZyekh1UXUwaEZPQlpvX282LXc5ajNiSlg0akZYR0dOOHd6aHJxRFVpQ1RNM3g1SWd2YnlIOHJncHloRW1zMnFXUnRRc0J4bUJUZnJpZlcyZ3JfVE5KZEV2TFFEb1F2NzBnS0g1YzlZTEExMUdaajlXYjdHZFVDd3h1RVh30gHbAUFVX3lxTE8xZVZPRzkxenROVGNBeWRDNWtIdkJPb0x3ZDJTUmVHTGVYSVdWQ0RQS3pRNXVpal9GZVQxVGplaF9tdlFxQ1RIQXhodmpYWEdDYW5OY1E5UnN1dUQ1ZDNjdnp3aHFfVUE4R05DQjF4Q18yZE1zdmhGVTR5bW1WdnYwV2laS1VyMlY1RENIYmtYZmVpbWgzdEtkLVJxMUh6V0ZJSERMV28yQVhwOVFfVFRyTHF5cS05OFlPU25GUk9RZjJDdUlqRUUza1p6WUVhVzh2cW44djFLM3N5UQ?oc=5",
+      "published": "Thu, 26 Nov 2026 11:25:49 GMT"
+    },
+    {
+      "title": "Ready for lift-off or still on runway? India's startup story",
+      "source": "India Today",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQdEhOdFFSa25vN2wwRWtLSmZFTDVJc0FIZDJCNlI3VnNsbXc0WDFlYU83THRrTlpNS0RQakhiajRDc2loU05Pb0FEamotVWJ6bDBsYURkLVFFRE9uaVpZblpZWXhWN281NGFwM2poRE1BU1htdGRfMW9MNERJSXNHWURlV0VtbU1HaWRGV0ZYNU1CS19ZV1N2clFsLXdDSTBGRE1RT1YzSGo0b3hmZjB1UGpicFgxM3d0d2lqSmtBUXQ1cXY3R3dEStIBzgFBVV95cUxNMm9HMXl6RVJ6cnFTTjVRbjlQd3k3UG0xbmtLRVVLc0gtWHpab3dOTWJ4WWtiRlc1cW9fU2VpRWZtU0R3RFk1SHE0dUNPLVV2cWtKQjE1TnBqSTFiODVFZnVnYzNSRGpfVVBVZHhPSVpXQ2RBMUtoeVpvNnZsSFBoYUw0UGxTdGltbzF3QVEwWlRMdWt5T0RjYUdCTUkzYi1SNm12U2RRTm16YXRUemVHbFdSZWM1QWlWdjMyX3NjeUZRSlZoTDZvOW81OGxtdw?oc=5",
+      "published": "Thu, 26 Nov 2026 12:51:23 GMT"
+    },
+    {
+      "title": "India’s protein startups raise $46 million in 2026 as funding rounds decline",
+      "source": "BusinessLine",
+      "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNZUxYaU4xMVIxYW8xZUkzYS1GUUNwU1hmWUNETWI3WW9iWHZrNGVlT012Q0dQTnpIVm5TUS1qNFZxOEc0ZWNDT2h5a2JRa1FXQ1cySGljdXNFa3Y2QTQ1Mmtya0tGaVVZNmswTXhjU1RRbUxxQU42ZW1jRnRkUDljcjREVmlxZkJHd2lrTXpwQlliVy1vQWJGNjF5bmgyWWtwckZycU5MT0ZHbjdUUE01WmNNU2RES0NFQ2psWjFvRUdCYTU4dC1FT1ZvTTJUV0VmRmNieDF1WjhodDNIcGJhMjZn0gHoAUFVX3lxTE4zLWl1SG93WEY4TWtNOEdVR1FCSU5RbjNKeW1pUXBtSS1uSDJ3Qnc2LWg2QVFGVm1IOFYzN3N4YjZvci1tU2JoQWN5bHNORkc4TndSek5KRWpXNnNBQ3pUWWl0MUJOT2pfNGlPMUE3NlpNbUcxam8wb1JJbXJtRm9XRVhXZjNVay0zbnoyckYtT0ZYSklZU0RSRXJya1FxNnk5Y0QzVXlaUW5obXYzVDhHdUhwQkZTTXVNWVF1cE5XTG1LOWN5ZWpURG1NdWMwV1VjanFpWDNEb0R4UE9qSUhIMzNUQmZBX24?oc=5",
+      "published": "Thu, 26 Nov 2026 09:37:47 GMT"
+    },
+    {
+      "title": "Memory Costs Become A Headache. How Are Indian Startups Coping?",
+      "source": "Inc42",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPVlM3REw3UUJFU0NKcWlKd0Y0T25BQ0xPLTNLZ1NNTWd1ek52WHBjSHpjb1M4Z3VrOXhpTzc5OV8xOTJuRE5MTldPaE55M2ZEU20ybGdqN0g2MVBMUDVqNHNCN0JnSkpXSDB6RDBzX2tYaFpQVUJ4bUpkYVltLXV6S2Y4SHNMU01sYi1JbVIwYVJoUDQ?oc=5",
+      "published": "Thu, 26 Nov 2026 14:20:46 GMT"
+    },
+    {
+      "title": "Startup news and updates: daily roundup (November 26, 2026)",
+      "source": "YourStory.com",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNQmlfTV9tMk9uN0dxOXRadHp1c0o2WlZxamZ2SlJFRHFzMHdLdUJUSlFJRFZzTS1MMGFYUTVDSUxSbUw5SC12YUFiaHZkU3pUTEFzbWRLZW4yS3RMUjhPMGFVb1h3ZV9XVGxMUTBoeVU2UV9HZjRwQXZkVmpZS0owVXJpVTY5bEhVZFZyY3NB?oc=5",
+      "published": "Thu, 26 Nov 2026 12:52:12 GMT"
+    },
+    {
+      "title": "Six Indian startups head to Abu Dhabi for Hub71 immersion starting Dec 7",
+      "source": "Dealroom",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQNC1abjR6ZmVMaHdURHU2ejVaQTZuZDZrZlRVVlJGc2dSY3AwLWtIN3dJbXQzQXZQbklKTjlyUHdoUU5GVzgzNHk2bHBpMVllYlpHZ1BNdWg3QWtSYkRxUG9EYlQyODJaWVNONFVYdGJjVFJKNjhBcWxndExvODhiTzh1allRUm5ORVJrUTZWdWRkMnZpQ0xreENXRUp3R3RxejNFcE1GTTJZUQ?oc=5",
+      "published": "Thu, 26 Nov 2026 14:43:31 GMT"
+    },
+    {
+      "title": "Why the UAE has become the ultimate launchpad for Indian startups",
+      "source": "The Week",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNTURjaXJodnJ5Q09LV0hHblhaY25xLUJ5aGxjRFVNOUtVak9hVUVaTEdadnJmbDZ1U1pkR2gyYjhIUm5aeUE2dFg2NVl4TTJTbmYtcmZaT2tRZkw1V21mUV9tSFo0aXNYN0dUbDF1Mmtmbnc2LWt4Z1doNWVZMzB2NVFkLUZVS3BxMEdJdDhGeE5ZZlZIUVB4SUpLdVlCZUQ5U2J4cnJrVFZvYjM5VWd6a1NtZVZWVzRkbDBLaHpB0gHDAUFVX3lxTFBaMlJQcG5QdlNVb1ZxWVB0a0RJd19uc0ZsQ2RjUVp6WFAzVGhTbk54bjAzeDlzWDl4ZG9KRVNWSm11bDdOdUNTQllOUnFUbDJXd3JsRHhjSElsNjAxLTY4OWxTZjJXMmpDaWhLMUdYd1N0SDZ1R3dnakZVYzliVGJ1RHAyTEZoOGUzNXhnQkFVZFFuNjBicWFiXzFMdk9NQ21EZ3pVRXZzRFdnVDZxRjJPeXY5TUtmMGNFVlF0OTBwWVdlaw?oc=5",
+      "published": "Thu, 26 Nov 2026 08:54:00 GMT"
+    },
+    {
+      "title": "Hall of Inspiration at India International Trade Fair 2026 showcases innovations by around 600 Indian startups",
+      "source": "News On AIR",
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOdU9tVGxiZ3pYMWo2WVlhVTF1ellKaW1qRkZFaXEycXVuVHpaaVF3OElGTDVJU0hFdDVyRDF4bjNTQS1EaXozTWNwSjVfa3FSQUpKc2ZmamRSZk42Q0pGSkR3YnRybVAzT1ZOczlLMnJyY2MxNFczWXhnSENxRUlPS1VTRlNpUUdRYVd6bTFkbG9jam1UdFBMRjBqb0Q3d241VjN6VnIxZlcxQ1Zvcy1PYzRTVlI4S2k4S3dVRVlvYmZ3alRfdTl0WTBQSFhCWEFJeHc?oc=5",
+      "published": "Mon, 23 Nov 2026 16:09:00 GMT"
+    },
+    {
+      "title": "60% of Indias StartUps from Tier II, Tier III cities: Dr Jitendra",
+      "source": "Daily Excelsior",
+      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPeHNDWmdYVjV1TUYtdlNxYnN5bVBlVFA0VEk1bzltWVhsS3ZDdktSLU5SWG9YLTgzNHZYUjNscWp1R3NQT3c1Q2lHQUY4cjVlYWYxVzc5TjcyZWRrY3FIY2tWdnZwNWFUbjdweG5TbGhjYnhUb0FSTmFMMzFCbDNuZzBucFJhQXZRbE8yYXlDbV9wNWhPSG9KX2hB0gGeAUFVX3lxTE5QRktnam9GYzdYRWVzWUh5OGZNSmxiaU52bHZ1cC0zY0Y2U18tYi1QaEc3QUNjaVlhQUVFcnUyYTN4U2pNcGZ4OWlmdnNKVS1sRFBZUkptcGlHdTR5b0dIRzhlZFA3NGhORUhJUkx6RF9leEUxMlJuT0NsMlRCb0k1UExSbkhyWkNEVVVJV1oyQzJ0dzIyd3kyb1VjTnhB?oc=5",
+      "published": "Wed, 25 Nov 2026 22:49:11 GMT"
+    },
+    {
+      "title": "TiEcon Delhi-NCR 2026 to Bring Together 2,000+ Founders, Investors and Policymakers in New Delhi",
+      "source": "Indian Startup Times",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOa2hueTBXUHdnVl9SUWUzWGtWVjUxbC1WM19JSVllYmRwdmNuUnNWTnZsTkc0Q2FlVld0eEdXS3BZM1c0RkF5ZmhSZkh5UWx0YkJZeXU1OWU1VUtpZjhQa2NkbDcyVGlRYkU1NXVTWXZjelRKTXNRNlJSc1ZIekFFQ1RpUWZYMDJSaUIwMl9WUG1oYkRLOE5BSVJRX05uZ2lXb0ozaXRwdVpfTjlzbTBzdEJ4M0JyM3g3Zmh3YU44aGFKLXo5QzY3a0xZX2JUa1k?oc=5",
+      "published": "Thu, 26 Nov 2026 13:20:24 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='startups India', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=positive"
+    }
+  ],
+  "latency_ms": 40360,
+  "cached": false
+}

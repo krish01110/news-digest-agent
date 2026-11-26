@@ -1,0 +1,114 @@
+{
+  "topic": "cybersecurity",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "negative",
+  "digest": [
+    {
+      "bullet": "Hackers have exploited vulnerabilities in multiple products from various companies, including Mitel, Juniper, and Danfoss.",
+      "sentiment": "negative",
+      "phrase": "exploited vulnerabilities"
+    },
+    {
+      "bullet": "A cybersecurity expert has described the scale of the flaw as \"unprecedented\" but notes that there have been no reported breaches.",
+      "sentiment": "neutral",
+      "phrase": "no reported breaches"
+    },
+    {
+      "bullet": "The Indian government is seeking industry views on cybersecurity standards for green hydrogen electrolysers.",
+      "sentiment": "neutral",
+      "phrase": "industry views"
+    },
+    {
+      "bullet": "Cybercrime is growing in Ghana, prompting a call for stronger cybersecurity measures.",
+      "sentiment": "negative",
+      "phrase": "growing in Ghana"
+    },
+    {
+      "bullet": "U.S. spy agencies have suffered a breach of some unclassified information, highlighting the ongoing threat of cyberattacks.",
+      "sentiment": "negative",
+      "phrase": "breach of some unclassified information"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Hackers Exploit 10 Vulnerabilities Across Mitel, Juniper, Vates, and Danfoss Products",
+      "source": "The Hacker News",
+      "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFA4QVFIcE0ybGhnWmZlc2RlZWZIanVSVVg1Y3JkWEhzQ2pYbGh3enlFY3Z1WGRfS1NZbE8wekd1UUxMd1czVHFZaTlUMnlHRUlnd0ZqZFJkRnR6Y2trZzNsVGVMdG1icjMzVEtqaXhJMmhydUdNOC0tR3Y0cVR0Zw?oc=5",
+      "published": "Thu, 26 Nov 2026 06:44:00 GMT"
+    },
+    {
+      "title": "⁠Scale of cyber-security flaw 'unprecedented' but no sign of breaches, says expert",
+      "source": "BBC",
+      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9ycTdlVXpFamFHX29wQVg4MUFseTBkZmhxeEhtbXdtRVo5R096R05fMWFjYThHR0xpU3hxMXhianZWSW11dEpMTmFrcVpKNWEzV2hFbGR3?oc=5",
+      "published": "Wed, 21 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "MNRE seeks industry views on cybersecurity standards for green hydrogen electrolysers",
+      "source": "ET EnergyWorld",
+      "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOY1Y5V3o1M0g4Q0FaVUFsSjZzTmp6VlZKVkVqck9mbU4zOHBpRG9jX29kS1AySzZmazl0MTlVT2ZUbk00R0dHeVVMb0VpQ09EbDJOYlEyMWN5clJfeTg3dWZTcW9La2pBUzllcHR3UTBLRWdWWUdUcUVaNVl6U3B2Z2piR3E3RkRTSHFRcGlTdGJSejNhNlctb2J0ck9mWkJvdWlwT0tQVW9fY2cxdE04ZGljdE5uY0ZING1YZDFPY0VZTHRPUTRPVmpiMmM2VlA5TDRMeERoYjkxTHlhTUxvcFVfTmVPX1lRNXfSAe8BQVVfeXFMUDJ3Z2RxSFRWQktFSm44d0VKWWstRGFTWk1ZR2tYNVIzdEdWQ29NZzdCQXNHTjlMbXV6d005ZS1URk8tdnJtNGlxbGYzekVkc0ZYaWVtRVpLQzM0WmtadlItd3hUSE9la0ZlNzJoNFdNdzU0dEh3SlZtWThxTHdSU0c4WG9NREs1c3FZQXJpc3NCYzZlVmNVTnhPYWdrbGp0S0ZPa2xBUFFJdnZhVGdJbE1RMV8tejIyWWVZczdsYTJDRzFFTmNJZVQyZDI2WXYzSFhDOEgtVnMyYk0ybTNWV0QtZW5KUkFfXzg4SzhlaUk?oc=5",
+      "published": "Thu, 26 Nov 2026 10:01:53 GMT"
+    },
+    {
+      "title": "Ghanaian official urges stronger cybersecurity as cybercrime grows",
+      "source": "Global Times",
+      "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE84eTljSHpta19oQV9NTlVwcmNXQnVCaU91NU9kT1dOR1l2Rl9QYTE4aGJHVjAyZE1tRDEwUXpEc3VhMjgyLV93OXZKekhlRnlLWUotYnRiVTRxNFBvdVZaZmdR?oc=5",
+      "published": "Thu, 26 Nov 2026 03:09:00 GMT"
+    },
+    {
+      "title": "U.S. Spy Agencies Suffer Breach of Some Unclassified Information",
+      "source": "The New York Times",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNQ0ZENzdyVk5TQkMwN05tS3VmQXVZOUo1c2g5LTRQenB1RzB1RFo4OTdTdDA3XzRPZEFpLS1PRUZRQWw1NXhmZlZZNWU2NkdJQWFEUlhOZkppQW9YRHFVUzNOVFBkNnlZdmpkVDNwTFRadG5Cd1I3RmR3VXNTYnZ6Yi15VEszSUxKVnZrenExMm1HekZf?oc=5",
+      "published": "Tue, 24 Nov 2026 19:30:16 GMT"
+    },
+    {
+      "title": "Coforge Adds Cybersecurity Patches to AI Enterprise Suite in Wake of Vulnerabilities",
+      "source": "Analytics India Magazine",
+      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOUVBjdEMzXzQxUjVTeWtBLW41cW9ZUDZ6QnBIcEdSbjZkdjQ4ZkpyY0pRbGJ0UzNySG4zVWJzV1ZRMUZBdGVrbVU5RHlLVGhGQVQ1dWFqRUpkbnhCS1Y2NU9mQUFGakIwM0pCalN1NTk0VVJUdE03QWtIUk9TTWhpSFVDbWMwRWNGYkhqWEpmS0JMVkdsRTJKeFVsalU5UzQ?oc=5",
+      "published": "Thu, 26 Nov 2026 17:06:15 GMT"
+    },
+    {
+      "title": "NIT Warangal Hosts International Conference On Cybersecurity And Data Privacy",
+      "source": "Deccan Chronicle",
+      "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNanAtQ1ZLZnlYYUJ6SmZVQ0I0NERfXzdEbG85X3hnLTRqU1BFbWhQTTc5UVdWaGRHRmdqbTZIczRzaVppWkwwV04tdG12VWV4MGpxYXpNSWdaWDF6UHoyU0tZdEc0NnNsLTBpZnlLTC1HWXlqVHlMN25NSG43dHlJM19WV2tNc2FtZ0tXMFpzbV9sSEhsUVJLbmpsb002RGNHRXFaZ3I2NEJKSjROellqM2pCdnRzMWZjSW1QWDh1b2dFbXhnZDh6MnVHQVhOQkZLRnpVd0otanR3MnPSAeABQVVfeXFMT3R6N01VM0hpNFZEVm9LRzJ6M0hzcHU0QVROU3dtc04yYTBqU2R1MlRSQTZXOHVUZkNTaXdzaFdwVzZ3Z3loV1RHN3RjaVAzdDItamlCU2g1a2NGZEZJQXNTRzF2WmJqY05fTDZOa0pfSjQyQ2JHTmhwaWZTRHZqcWRrdHZXNmpvTlBxalVoYzdXUmxzWlZVUEVsQ3JTTVh6THRKUkNFRDZuVlpVWlJyRGxSYVJfYmcyaF9jMjkzNXJWeTYxdlU5Y0ZlYmZTMkNZOU5FNUR5REcyb0x1dmZFS3Y?oc=5",
+      "published": "Thu, 26 Nov 2026 17:56:31 GMT"
+    },
+    {
+      "title": "Treasury CIO Vibe Codes Video Game Amid Cyberattack",
+      "source": "Gizmodo",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQWm8zZEItLXdnY3c4S3ptZjNZMkpwNW9DSVZ0WTJpQl9FOGRqb2czRXBQYTU3bzAwVWdDQV9jMHFnUjJwOE1PbHpscUF3NFdLQVlGMVRfWXJwekc4YlRCTzFmYld6MDhnbU51Y3V4V191MW1NcWlWZG93XzM3bEF2R3FtdEI1TzFwZ25pNE5uUU55YmRJNkU0UTdNMk52eUNvN1hNemhBcU5iZ2sydnVR?oc=5",
+      "published": "Wed, 25 Nov 2026 20:30:54 GMT"
+    },
+    {
+      "title": "FinCEN hack: ‘unauthorized access to a limited subset of its systems’",
+      "source": "The Next Web",
+      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZVFMMzZzMkUxT2ZST0FpN0FiNU8yWUg4RWx5emo1TlNDRkptYUYwaHhyZWMwRVpuZk4xZlRNbmF5Yk5IVkZjMXQ5bFBxRkdLbUtvYXk1djBmcWZmUzBFRllWakJ6T2F3cmZvSWwxY1RPRkxrNll5Tm1iMUlRbmZ6akM0aDRlVjhV?oc=5",
+      "published": "Thu, 26 Nov 2026 15:51:09 GMT"
+    },
+    {
+      "title": "Cloudflare (NET) Stock May Still Trade At A Premium After Cybersecurity Deal News",
+      "source": "Simply Wall St",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQWmFZaWFueGR5VEFUc3VTVHBzb3JHVjBUM2hRLVJsRU9xd2k2X0htUmJzVW9Tc3NqYzdTMkZFV0xnNWpHdk9Ga3k5WGR2dlpnZGVLbHRnUXZnMVlaWWhuTzZESGJ4enZMdnhrbmlXaU5iTWFFaF82cThGNlhIVlMtbVF0ODBQemxFTFYtQ1c3ZE9kMW9DYWl2ZVFsTzVpU3BwRnhvOUJScWFkZWJlRUFnTUFKZXRsbFQ4bHNaYVJDanZxVGRG0gHKAUFVX3lxTFBHb2oyWFdFdkx3V3lXWklPelAyUlJNNlJKSFlWb1JkVWFwa2E4OTg1NWdUSF8xOVZLQUZJLWxlbVAwejVndWpzcjVfblFWaW9IUXRhRjYxV0dMVHFQLVUxT0lQNzlwbGRNNlZERU9GdmgtYlEzSlkzNGtCeEMzTkpqMzRXWmwweTJseTJQSzh5VVVUdXAyZDI1dWJBWElzV3ZWQ3A1eFUyWHNmdjh0VkdBVUxBOXJPR1RjUVJIZGc5Ukw1NFlFcmswanc?oc=5",
+      "published": "Thu, 26 Nov 2026 04:42:22 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='cybersecurity', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=negative"
+    }
+  ],
+  "latency_ms": 23898,
+  "cached": false
+}

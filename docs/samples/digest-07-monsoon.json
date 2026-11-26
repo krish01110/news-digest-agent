@@ -1,0 +1,114 @@
+{
+  "topic": "monsoon",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "negative",
+  "digest": [
+    {
+      "bullet": "A poor monsoon is expected to impact India's sugar crop, potentially affecting domestic need.",
+      "sentiment": "negative",
+      "phrase": "poor monsoon"
+    },
+    {
+      "bullet": "A severe cyclonic storm is forecasted to hit the A.P. coast by October 28, according to monsoon tracker updates.",
+      "sentiment": "negative",
+      "phrase": "severe cyclonic storm"
+    },
+    {
+      "bullet": "The parliament session may start by December 15 due to the ongoing monsoon delay.",
+      "sentiment": "neutral",
+      "phrase": "ongoing monsoon delay"
+    },
+    {
+      "bullet": "The Northeast monsoon is in its final stage, with Karnataka recording a 46% rain deficit.",
+      "sentiment": "negative",
+      "phrase": "46% rain deficit"
+    },
+    {
+      "bullet": "India's kharif foodgrain production is estimated at 167.14 million tonnes, down 5% from the previous year due to a deficient monsoon.",
+      "sentiment": "negative",
+      "phrase": "down 5%"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Cheeni Kum: Poor monsoon hits sugar crop, gross output may not meet domestic need",
+      "source": "The Times of India",
+      "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQU0F6cW9rTHZkaWp2MS1SWkktWlBkSnQzWTBXdW9kcDRMVTFpUXp0Zk12d2pHeHpic1F4RThUMnhZckpYSzdwNlc0NlZUakpxYU5ZYlpoVzZIR1FxLV9tUXpJMWdLeDVwQ2Rla1BhbUVjYlpvQzdlOHNvc0h6VUhoNFN5alJuRVNvMmpRQnZzZmtjb2ZqbW0teHBOVHRjclJXU1pFdnZSSVkxM1c2RGMwYVY3ZkllLUlpcVBDZTdUZDNXWlJIUFFEVDcwUjlwLVJZNU5WSTl2V2RZZHV3YjF1Y9IB5gFBVV95cUxNUy1TbGczTzFhd3VWS1UySktaRUhkaVV3dGpoOENyZS1hWjg0V3p0NnEzNmNaUnNSc3BGR1dWbnlIRWdVTDM2MkdydGNETlA0a3NEVl9Rd1dQczRBY20tRlduUnVVR2p3VW44V2tDOG1JbUNNbzVjWjlfSFBWcldyX2lFY3M0cEdXbDBOT0NoV3FzeVBZdG90dkx2MmZTdDI4MjBwaVBwQk82b3FDOGxOMDBvblFVeTduRWtwUlJGc1VDNTdWejZCY0RqVkhyMlVNaDliaWpHRFJaOWhzMTltQmlZVmlmUQ?oc=5",
+      "published": "Wed, 25 Nov 2026 17:58:00 GMT"
+    },
+    {
+      "title": "Monsoon tracker updates: Depression over Bay of Bengal set to become ‘very severe cyclonic storm’, cross A.P. coast by October 28",
+      "source": "The Hindu",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPaWx3TGljdG9aU2t2ODVkOW9McU1xdVYwdG1Gb0NSWi1WNUQzRVUyS3dJSEJ3aEJaeWJudzV1aXo1b2xOT1VqMlNfSUpmUnpKR2toWE5DZ05YdG91OU5QTTNIdmdjcmFVYWJlR01RM0tka2JiR25KcGJnanVCNW1mUXo3dy01YWZ5cEpNSV9HSVNfYVRnYVdoSm9lU1lBTkV1T05iM2tzZDFQcUpIdERRUER3VU9qc1NG0gG_AUFVX3lxTE5CTEcxb0ZWbnVYV1YtVmw1THpiUEZFRFlHSWlMa29XdjgyMVhZN24yYmJnNDR4Y0lfYktLODVRVW56WGNvWW1FZzZuQ19pZ3Ewd0JqTlRjLVphd0tOVE9xTHloTzc3dDd0NG55RF93WE14STBtdnVfUXc3UWVyT3pteVhndE5yOW5NUGM3bkZURC01N3QxWTY1WGZnenNNM1lKcUE3X0p0bWpNb0hiNUhDcFdvQm16QjRQX1RjV0c4?oc=5",
+      "published": "Sun, 25 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "parliament session may start by 15 december amid monsoon delay - India Today",
+      "source": "India Today",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPRUUya0p0d2FNNHBiY3V1bzNwNW83SWJNWjg3TzU4MGlxbjV5Uk81ZXlZaGJScF9XYTN4Um1FYk5Xc1paUWNQTHByVWljamhJYVViQUp2RnRvNFdEbnprNXVOVUpEQW8wOGhrZnBUYl9xTVlYYzBtZ1A3V1NHQWFQQjNmNXlyWnNlYjVTYkxuaDQ3MkYzMXBDazdxMjFqTE1hRXE2elVaU0o3UWtRaFdfedIBtgFBVV95cUxQTFZWbWJybThmVEs5ejV3dFA1NkkwTlVZSThZYk1YV0xHQm1PdzlSMThaOGtVZWxhYUM0ZEFzM0hncmllLUoyMjBzNFNIalJYWTRfd3puSFBzNGFENDFYQkp5TVBKeFJMU1V2SE1pWXprOVRmdGt4bWhMQUtEWk50Q0NiTEZIdlQ1UDcwV21vQUF3VS1qS0ZfQ252RjVKMl9VZ2Q0QjRKNWhQSzEwal9rT000VWp2Zw?oc=5",
+      "published": "Wed, 25 Nov 2026 17:13:58 GMT"
+    },
+    {
+      "title": "Northeast monsoon in final stage, Karnataka records 46% rain deficit",
+      "source": "Deccan Herald",
+      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPR1E2Y010RjQzUzkyS3dKZzItYWNDYUd5VmtTYkhLVmFmLWZCU3ZOWVFWRzZYTkJ4eTN5NmVyTlJjbS1zcFllb0pHaWFXaTRIMFhndllOOGJVSjZUSE9oelFjdHlLc2Q2dmFVUWZYSU1TZ05CcTBsTjg1WFFtTFdHTFFIUk9qNEJNLUZZSFZKcXZDRmQtaTA1OER6WmdlOTF2Q3dJbU5IXzdEamRzY25fbHR0LW1ZYXNYb1hR?oc=5",
+      "published": "Wed, 25 Nov 2026 21:19:30 GMT"
+    },
+    {
+      "title": "NDMA steps up winter preparedness after reviewing monsoon losses",
+      "source": "The Nation (Pakistan )",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQN21ydzFYMUU3clFQOHBNTlZHUlM5dW9HOVZNbnhvaUpvUXBNTlVIdDZQaEtmQ3dhRkpSQ0xYQUtWMTFsU2JLaU9YaHJNQjhJVDRxWHhya3RIVk5pallfRlhyWUZTLW1JNlZqajFIUjRSR2VKNTlHUWltWUZXaUk5WmctUXV1UkdYZVB6aFplcmVYX2FVYkcwMQ?oc=5",
+      "published": "Wed, 25 Nov 2026 18:04:12 GMT"
+    },
+    {
+      "title": "OPINION | A deficit monsoon year leaves some states exposed and insurers in a fix",
+      "source": "Moneycontrol.com",
+      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPdUhfb2tMcmJuMFlFVVZmcUVWXzVJVmpnWml2c1lZanhWYnpmalo0RElJdUtSUUducGtRZGZqMDQ4S3hGNHM5SjRjTzF6YlBrMS1SY24tSkw3YlZRSEItMHZjQVRNUzhGQW1mZGlBdE9pX2RxVWhLNkVxN0xGTzAzZXVDTVhJbGdnMkVUS1oyMXkwVXo4c1BpN3pUQzlsZTdmenM3X3prNGwwM1lXWnhMN1hRcmg3Vm5waWFWNm1SMlVVT01yX0HSAcsBQVVfeXFMUGhZdGs5cVNhaHBXcmFEZXBrM2JMVFRsaUJ5MlNWa216NjJwcEZvMVAtblQxYlpmb0ZFeGZjdE9kbWtPaVdlMTltM3dwZFQyVW1wY3V1Szc3aWZHTzNCQ0g2ZGtLWTRpYUlQc21xRjhXUDEwa21DMjktSG9iY216SXZHajFqT2s2NUpUeHhQNnc3YWdHMVJtRl9XY01MdWhrM1M4bUVnd1B1WFRuNF9WZnMxSUdkcnJrU2tGcHdfUFpocmJUNENxSm1Danc?oc=5",
+      "published": "Wed, 25 Nov 2026 06:22:10 GMT"
+    },
+    {
+      "title": "Deficient monsoon leaves Udaipur’s lakes shrinking; raises fears of tourism slowdown, water crisis | India News",
+      "source": "Hindustan Times",
+      "link": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxON05xTHVndmlocWU4Nl9NY0trYTRuc0RGRWE1TW82MVpWa1ZxZ25seURZUURuRkdVeTRTQ1BNSVNoSmRDcTVUS3pHMVU2QllTVFpvbVJ3LXF4ekF6T2p5S0ItcjBQS3NnTnhUNE10bWhMSWxvaEs3blJoc0gtWGNQbWZWQ1RseUlCV1p3UnRhRF95VXVrVEVsV1hDNzc3amEydktXRDBPc0Ftc3ZqRlBZOVYwV2FySENELWpYamV2OTJmTFBuenJkaVQzOEJ4TjhqaTBSdk5yRDFjVTk5UjNHb2ZTNDIwR1h2Ull4WEpId1fSAfYBQVVfeXFMUGwxbUhzQ0ZpdWxwZ1UwNFBlYmk3MEtuX2VKbTdkNV94RTRGUFNxblBIY3NhUlV6dkVnRFpfZ016Z3lEbDFhRTNWZ2tuUHR2T3hOWEMyRWE3RkZTR2NMeG9ybkJZbUpvcWo4dkl4cXptWU91bTU0emdlYmV0ZGNpRGtiQVpiWlhxeW85cGdYcUNBbXQ2U1RuT2JJT05nXzlLRUFsc25wNjlLUUREQUx5aUFONm1iMUxFNkF0WTdjLW1QTXpobmtQVEsycnRKLXZtYnJLUFIxTl83aXgyR1F6eFRscGdheHY1NTVkZTdTNlY1ZVRIOU9R?oc=5",
+      "published": "Wed, 25 Nov 2026 07:25:13 GMT"
+    },
+    {
+      "title": "India’s kharif foodgrain production estimated at 167.14 million tonnes",
+      "source": "BusinessLine",
+      "link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxOLW0zaGhZeV9FY2ZrYjBfSGlLbldLVkh0RUkxSTRaMVdDNDRKRDlBYTNsM2c5REVHcGltWE1iVUNhd0xEOGFpdGN0bXBtWHVYYVBxaEI5c3hoeVdXTE5XR2NQenA1VnV0dWw2TkUtdWpxSk5GVVFYbkxXUW9IN3RyYUFUQkJkRm03bzBkRVJZWW51V05zN2F4YWxYTUQ5bEI5Sk44Unc1eDB4QjllQjJEQ0Nma1VpdjA4aG14VHd4ZFFMYVN4UWFLR2lCMGNQbVVjQWd2RHNkSW1vV0RfS3k0SktyM0Z2dFBKNGF3Q2RlQ3VaWHVUQ05uV3ViTXnSAYMCQVVfeXFMTXlvVko5WFEtQlF3b2V3YzdSeWdWVDl4UjNLSkpRS3gtcy1Sd3U2SmgwMkJDVE1YZ3A4TkZ6STRSWnpzblJZSTFSVUZyUnBkV19qOGxwa0JyTEFjRkdNVUZJX3k5TzkyUWgwM2Z5ZXQ4SnZ1aHhlS3dGQkF3a1NhTDIxOE8tLXVjaFhrRlhvNkd2dVJCeWVUUzA1bS03VXp5S2swdUpVRU1FTWtGblRfTzZHQ204Y2piN09BWFc4QlJlakcwTVZGNlBuNkl4bDZma21ZMW90bGJZbEtyT3JkWDNvSVRtb3JmcElsQ2FocGNHYnlCYkRCc3k4MXBaOFdMTl90MA?oc=5",
+      "published": "Thu, 26 Nov 2026 10:00:44 GMT"
+    },
+    {
+      "title": "Kharif output down 5% on deficient monsoon: Ministry",
+      "source": "Financial Express",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNSjB3OFJJbjREeVRaS2xPTm53N245dk1RWVBtUTQ2d213Ukx3VHZ3d3dNYjByb3FWNWItWFVDQ0I3Ml9ONXh0ZmNKTG53RWxSLUU2RGNMcGlMd01lckRiVXdac1VUUlNpeXJNVWNycm53RmJmTG5GODFkaXVKUzU4cnQzd0g3eTUwcVJVWlhRclMzRFVKOGdCQXRLdXVkRFAtNUd1QUJCYW1vRWc?oc=5",
+      "published": "Thu, 26 Nov 2026 17:59:13 GMT"
+    },
+    {
+      "title": "November Rain In India: Why Tamil Nadu And Kerala Are Seeing Heavy Showers",
+      "source": "NDTV",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNNVRlQnpCejJmM2xmeFloMDdiX3lBT1JiVGtPSnh1THpYSDdvekJqenREbVFBZC1JVnFPcHBRTnA5ejZ1VmdWcFQ0RDd2Ri1DdkxqTkRKY1dlbGRlcEpGang3S2hNeEotcDNKaDBIOFozTFhKRlFEWWxiUDZuOEMxY0NiWkFUQ0psWVhURllyeHQ3Y0ZOQ1dtVUhpR1owTEM0S3JmWkRCaW9Cd0ctc1JaRVJjbUXSAbwBQVVfeXFMTjJfZEJYSkRpMjBYTDdaWElTeDRhaGRmOEUwNHRoZnpGdWthZUIzMG1KeHlfNEQwNndHYlpteXNXUlptRUxNZ205OS1PS0FJRVpBOUpqbll3cy1QWEhCMVQ3dDVJcFY5RGJEUEI4Z0lXTHpZdFlMUmxGZnJrbjBid1VYaS1paGhWS1g4VEdJNGY4ODBiRTJBUndaYzZhWjN4MXJyOFRaUnRXU0V3REpXRUtrenhTeEpZMUtrYW0?oc=5",
+      "published": "Mon, 23 Nov 2026 09:59:40 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='monsoon', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=negative"
+    }
+  ],
+  "latency_ms": 36364,
+  "cached": false
+}

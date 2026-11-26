@@ -1,0 +1,110 @@
+Postman collection run with newman (Postman CLI runner), 26 Nov 2026, against docker compose stack + Ollama llama3.2:3b.
+Command: npx newman run postman/news-digest.postman_collection.json --timeout-request 300000
+
+News Digest Agent (CSL374 Project 7)
+
+□ 1. No SLM needed
+└ Gateway health (all services)
+  GET http://localhost:8100/api/health [200 OK, 275B, 87ms]
+  √  Status is 200
+  √  Gateway is up
+  √  Reports every service and Ollama
+  √  Overall status is ok or degraded
+
+└ news-service: headlines (DoD 1 sample output)
+  GET http://localhost:8102/news?topic=electric vehicles&limit=5 [200 OK, 3.5kB, 1019ms]
+  √  Status is 200
+  √  Returns 1-5 headlines
+  √  Each headline has a clean title and a link
+  √  Source suffix is stripped from titles
+  √  No duplicate titles
+
+└ news-service: nonsense topic returns empty list
+  GET http://localhost:8102/news?topic=qwxzplk [200 OK, 126B, 2.5s]
+  √  Status is 200
+  √  No headlines
+
+└ news-service: topic too short is rejected
+  GET http://localhost:8102/news?topic=a [422 Unprocessable Entity, 292B, 5ms]
+  √  Status is 422
+
+└ Gateway: missing topic is rejected
+  POST http://localhost:8100/api/digest [422 Unprocessable Entity, 231B, 7ms]
+  √  Status is 422
+
+└ Gateway: topic too short is rejected
+  POST http://localhost:8100/api/digest [422 Unprocessable Entity, 291B, 3ms]
+  √  Status is 422
+
+□ 2. Needs Ollama
+└ Digest - electric vehicles
+  POST http://localhost:8100/api/digest [200 OK, 8.15kB, 32.3s]
+  √  Status is 200
+  √  Echoes the topic
+  √  Digest has 5 bullets
+  √  Every bullet has a sentiment label and phrase
+  √  Overall sentiment is a valid label
+  √  Headlines were fetched live
+  √  Agent called all three tools in order
+  √  Mode is reported
+
+└ Digest - same topic again (cache hit)
+  POST http://localhost:8100/api/digest [200 OK, 8.14kB, 5ms]
+  √  Status is 200
+  √  Served from cache
+  √  Faster than the first call
+
+└ Digest - ISRO
+  POST http://localhost:8100/api/digest [200 OK, 8.4kB, 28.7s]
+  √  Status is 200
+  √  Echoes the topic
+  √  Digest has 5 bullets
+  √  Every bullet has a sentiment label and phrase
+  √  Overall sentiment is a valid label
+  √  Headlines were fetched live
+  √  Agent called all three tools in order
+  √  Mode is reported
+
+└ Digest - stock market
+  POST http://localhost:8100/api/digest [200 OK, 7.08kB, 21.6s]
+  √  Status is 200
+  √  Echoes the topic
+  √  Digest has 5 bullets
+  √  Every bullet has a sentiment label and phrase
+  √  Overall sentiment is a valid label
+  √  Headlines were fetched live
+  √  Agent called all three tools in order
+  √  Mode is reported
+
+└ Failure case - no news found
+  POST http://localhost:8100/api/digest [200 OK, 432B, 3.7s]
+  √  Status is 200
+  √  Empty digest, no invented content
+  √  Graceful message
+  √  Not cached
+
+└ sentiment-service directly
+  POST http://localhost:8104/sentiment [200 OK, 385B, 2s]
+  √  Status is 200
+  √  One result per text
+  √  Phrase is copied from its sentence
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                12 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                12 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                48 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 1m 33.4s                                    │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 35.74kB (approx)                           │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 7.6s [min: 3ms, max: 32.3s, s.d.: 11.7s] │
+└─────────────────────────────────────────────────────────────────┘
