@@ -23,6 +23,17 @@ CACHE_TTL = 120  # seconds
 
 TAG_RE = re.compile(r"<[^>]+>")
 SPACE_RE = re.compile(r"\s+")
+WORD_RE = re.compile(r"[^\W_]+(?:[.'][^\W_]+)*")
+
+# Two headlines count as the same story when this share of the shorter one's
+# content words also appear in the other (topic words are ignored, since every
+# headline for a topic shares them).
+NEAR_DUP_OVERLAP = 0.6
+MIN_WORDS_FOR_NEAR_DUP = 4
+STOPWORDS = {
+    "a", "an", "and", "the", "of", "on", "in", "at", "to", "for", "from", "with", "by", "as",
+    "is", "are", "was", "were", "be", "its", "it", "this", "that", "after", "over", "into",
+}
 
 _cache: dict[tuple[str, int], tuple[float, list[dict]]] = {}
 
@@ -40,9 +51,29 @@ def _source_of(entry) -> str | None:
     return clean_text(source) or None
 
 
-def parse_entries(entries, limit: int) -> list[dict]:
-    """Clean and de-duplicate feed entries."""
+def content_words(title: str, ignore: set[str] = frozenset()) -> set[str]:
+    """Lower-cased words of a title, minus stopwords and `ignore` (the topic's words)."""
+    words = {w.lower() for w in WORD_RE.findall(title)}
+    return {w for w in words if w not in STOPWORDS and w not in ignore}
+
+
+def is_near_duplicate(words: set[str], seen: list[set[str]]) -> bool:
+    """True if `words` mostly overlaps the words of a headline we already kept."""
+    if len(words) < MIN_WORDS_FOR_NEAR_DUP:
+        return False
+    for other in seen:
+        if len(other) < MIN_WORDS_FOR_NEAR_DUP:
+            continue
+        if len(words & other) / min(len(words), len(other)) >= NEAR_DUP_OVERLAP:
+            return True
+    return False
+
+
+def parse_entries(entries, limit: int, topic: str = "") -> list[dict]:
+    """Clean and de-duplicate feed entries (exact and near-duplicate titles)."""
+    topic_words = content_words(topic)
     seen: set[str] = set()
+    seen_words: list[set[str]] = []
     headlines: list[dict] = []
     for entry in entries:
         title = clean_text(entry.get("title"))
@@ -55,7 +86,12 @@ def parse_entries(entries, limit: int) -> list[dict]:
         key = title.lower()
         if not title or key in seen:
             continue
+        words = content_words(title, topic_words)
+        if is_near_duplicate(words, seen_words):
+            log.debug("dropping near-duplicate headline: %s", title)
+            continue
         seen.add(key)
+        seen_words.append(words)
 
         headlines.append(
             {
@@ -91,7 +127,7 @@ def fetch_headlines(topic: str, limit: int = 10) -> list[dict]:
             continue
 
         any_feed_ok = True
-        headlines = parse_entries(feedparser.parse(response.content).entries, limit)
+        headlines = parse_entries(feedparser.parse(response.content).entries, limit, topic)
         log.info("%s returned %d headlines for %r", name, len(headlines), topic)
         if headlines:
             _cache[key] = (time.time(), headlines)

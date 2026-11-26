@@ -78,10 +78,44 @@ python -m venv .venv
 .\scripts\run_local.ps1
 ```
 
+On macOS/Linux, use the shell script instead (Ctrl+C stops every service):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+./scripts/run_local.sh
+```
+
+No Ollama on your machine? Point the services at a teammate's Ollama on the same network
+(they run `OLLAMA_HOST=0.0.0.0 ollama serve`):
+
+```bash
+OLLAMA_BASE_URL=http://<teammate-ip>:11434 ./scripts/run_local.sh
+```
+
 ### Quick test
 
 ```powershell
 python scripts/smoke_test.py "electric vehicles"
+```
+
+### Automated tests
+
+Unit tests cover news cleaning and de-duplication, the RSS backup feed, sentiment parsing,
+gateway caching and error handling. They use a fake SLM, so they need neither Ollama nor
+internet access:
+
+```bash
+.venv/bin/python -m pytest tests/unit -q
+```
+
+The Postman collection has test scripts on every request. Folder **1. No SLM needed** checks
+health, validation and news-service; folder **2. Needs Ollama** checks the full digest (5 bullets,
+a valid label and phrase on each, all three agent steps, cache hit and the failure case). Run it in
+Postman with *Run collection*, or from the command line:
+
+```bash
+npx newman run postman/news-digest.postman_collection.json
 ```
 
 ---
@@ -119,7 +153,51 @@ Response (shortened):
 **Graceful fallback:** a topic with no news (e.g. `"qwxzplk"`) returns `digest: []` and
 `message: "I couldn't find any recent news on that topic..."` instead of made-up content.
 
+**Errors:** every failure returns a JSON `detail` instead of crashing.
+
+| Situation | Status | `detail` |
+|---|---|---|
+| `topic` missing or shorter than 2 characters | `422` | FastAPI validation error |
+| Ollama stopped | `503` | `SLM unavailable: [Errno 61] Connection refused (from /summarize)` |
+| agent-service down | `503` | `agent-service is unreachable` |
+| Every RSS feed down (news-service) | `502` | `RSS feed unavailable: ...` |
+
+`GET http://localhost:8100/api/health` reports each service and Ollama as `up`, `down` or
+`error <code>`, with `status: "ok"` only when all of them are up:
+
+```json
+{ "status": "degraded", "gateway": "up",
+  "services": { "agent-service": "up", "news-service": "up", "summarizer-service": "up",
+                "sentiment-service": "up", "ollama": "down" } }
+```
+
 The Postman collection is in [`postman/news-digest.postman_collection.json`](postman/news-digest.postman_collection.json).
+
+### news-service sample output (DoD 1)
+
+`GET http://localhost:8102/news?topic=electric vehicles&limit=5`, live on 26 Nov 2026 (links
+omitted here; full response in [`docs/samples/dod1-news-electric-vehicles.json`](docs/samples/dod1-news-electric-vehicles.json)):
+
+| # | title | source | published |
+|---|---|---|---|
+| 1 | Suzuki Ignis Returns As Small Electric Car - 26 kWh, 90 hp, 3.6m, 1080 Kg | RushLane | Wed, 25 Nov 2026 10:43 GMT |
+| 2 | EVs reach record 31% share of global passenger vehicle sales | Team-BHP | Thu, 26 Nov 2026 06:14 GMT |
+| 3 | Ultraviolette breaks ground on ₹779 crore Hosur factory, targets 2.5 lakh units annually | ET Auto | Thu, 26 Nov 2026 10:48 GMT |
+| 4 | How EV charging infrastructure in India can scale sustainably | EY | Thu, 26 Nov 2026 11:16 GMT |
+| 5 | Robots could be doing household chores in just 1-2 years, Chinese EV firm says | CNBC | Thu, 26 Nov 2026 07:30 GMT |
+
+How the feed is cleaned:
+
+- **HTML and entities stripped**, whitespace collapsed (`<b>EVs</b> &amp; batteries` → `EVs & batteries`).
+- **Source suffix removed:** Google News titles arrive as `Headline - Source`; the source moves to its own field.
+- **Exact duplicates dropped** (case-insensitive).
+- **Near-duplicates dropped:** the same story from two outlets is kept once. Titles are compared on
+  their content words (topic words and stopwords ignored); 60% overlap counts as the same story. In a run on
+  26 Nov, Business Standard's *"Ultraviolette breaks ground on ₹779 crore electric vehicle plant in
+  Hosur"* was dropped as a repeat of ET Auto's *"Ultraviolette breaks ground on ₹779 crore Hosur
+  factory, targets 2.5 lakh units annually"*.
+- **Backup feed:** if Google News fails or rate-limits (HTTP 429), Bing News RSS is used. Results are
+  cached for 2 minutes.
 
 ---
 
@@ -127,10 +205,10 @@ The Postman collection is in [`postman/news-digest.postman_collection.json`](pos
 
 | DoD | Marks | Requirement | Where | Status |
 |---|---|---|---|---|
-| 1 | 3 | RSS data loaded, cleaned, de-duplicated (show sample output) | `news-service` | ⬜ |
+| 1 | 3 | RSS data loaded, cleaned, de-duplicated (show sample output) | `news-service` · [sample output](#news-service-sample-output-dod-1) | ✅ |
 | 2 | 3 | SLM loads locally and answers a test prompt | Ollama + `summarizer-service` · [screenshot](docs/screenshots/dod2-ollama-test-prompt.png) | ✅ |
 | 3 | 5 | Agent fetches live headlines via the tool, writes a 5-bullet digest, tags sentiment with a phrase per bullet | `agent-service` | ⬜ |
-| 4 | 5 | REST API microservice tested in Postman | `gateway` + collection | ⬜ |
+| 4 | 5 | REST API microservice tested in Postman | `gateway` + collection (test scripts on every request) | 🟡 no-SLM folder checked; full run + screenshots need Ollama |
 | 5 | 4 | README + 5-min demo: setup, 3 real queries, 1 failure case | this file + [`tests/test-topics.md`](tests/test-topics.md) | ⬜ |
 
 ---

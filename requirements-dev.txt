@@ -4,3 +4,6 @@
 -r services/news-service/requirements.txt
 -r services/summarizer-service/requirements.txt
 -r services/sentiment-service/requirements.txt
+
+# Tests
+pytest>=8.0

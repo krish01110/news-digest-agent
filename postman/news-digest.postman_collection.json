@@ -1,67 +1,466 @@
 {
   "info": {
     "name": "News Digest Agent (CSL374 Project 7)",
+    "description": "Run the whole collection with Ollama running. The first folder also works without the SLM (useful for checking routing, validation and news-service).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "gateway", "value": "http://localhost:8100" },
-    { "key": "news", "value": "http://localhost:8102" }
+    {
+      "key": "gateway",
+      "value": "http://localhost:8100"
+    },
+    {
+      "key": "news",
+      "value": "http://localhost:8102"
+    },
+    {
+      "key": "sentiment",
+      "value": "http://localhost:8104"
+    }
   ],
   "item": [
     {
-      "name": "1. Health (all services)",
-      "request": { "method": "GET", "url": "{{gateway}}/api/health" }
-    },
-    {
-      "name": "2. Digest - electric vehicles",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"electric vehicles\"\n}" },
-        "url": "{{gateway}}/api/digest"
-      }
-    },
-    {
-      "name": "3. Digest - same topic again (cache hit)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"electric vehicles\"\n}" },
-        "url": "{{gateway}}/api/digest"
-      }
-    },
-    {
-      "name": "4. Digest - ISRO",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"ISRO\"\n}" },
-        "url": "{{gateway}}/api/digest"
-      }
-    },
-    {
-      "name": "5. Failure case - no news found",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"topic\": \"qwxzplk\"\n}" },
-        "url": "{{gateway}}/api/digest"
-      }
-    },
-    {
-      "name": "6. news-service directly (DoD 1 sample output)",
-      "request": {
-        "method": "GET",
-        "url": {
-          "raw": "{{news}}/news?topic=electric vehicles&limit=5",
-          "host": ["{{news}}"],
-          "path": ["news"],
-          "query": [
-            { "key": "topic", "value": "electric vehicles" },
-            { "key": "limit", "value": "5" }
+      "name": "1. No SLM needed",
+      "item": [
+        {
+          "name": "Gateway health (all services)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Gateway is up\", () => pm.expect(body.gateway).to.eql(\"up\"));",
+                  "pm.test(\"Reports every service and Ollama\", () => {",
+                  "  pm.expect(body.services).to.have.all.keys(\"agent-service\", \"news-service\", \"summarizer-service\", \"sentiment-service\", \"ollama\");",
+                  "});",
+                  "pm.test(\"Overall status is ok or degraded\", () => pm.expect([\"ok\", \"degraded\"]).to.include(body.status));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "news-service: headlines (DoD 1 sample output)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{news}}/news?topic=electric vehicles&limit=5",
+              "host": [
+                "{{news}}"
+              ],
+              "path": [
+                "news"
+              ],
+              "query": [
+                {
+                  "key": "topic",
+                  "value": "electric vehicles"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const headlines = pm.response.json();",
+                  "pm.test(\"Returns 1-5 headlines\", () => pm.expect(headlines.length).to.be.within(1, 5));",
+                  "pm.test(\"Each headline has a clean title and a link\", () => {",
+                  "  headlines.forEach(h => {",
+                  "    pm.expect(h.title).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(h.title).to.not.match(/<[^>]+>/);",
+                  "    pm.expect(h.link).to.match(/^https?:\\/\\//);",
+                  "  });",
+                  "});",
+                  "pm.test(\"Source suffix is stripped from titles\", () => {",
+                  "  headlines.filter(h => h.source).forEach(h => pm.expect(h.title.endsWith(\" - \" + h.source)).to.be.false);",
+                  "});",
+                  "pm.test(\"No duplicate titles\", () => {",
+                  "  const titles = headlines.map(h => h.title.toLowerCase());",
+                  "  pm.expect(new Set(titles).size).to.eql(titles.length);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "news-service: nonsense topic returns empty list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{news}}/news?topic=qwxzplk",
+              "host": [
+                "{{news}}"
+              ],
+              "path": [
+                "news"
+              ],
+              "query": [
+                {
+                  "key": "topic",
+                  "value": "qwxzplk"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No headlines\", () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "news-service: topic too short is rejected",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{news}}/news?topic=a",
+              "host": [
+                "{{news}}"
+              ],
+              "path": [
+                "news"
+              ],
+              "query": [
+                {
+                  "key": "topic",
+                  "value": "a"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gateway: missing topic is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/digest",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gateway: topic too short is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/digest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"a\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
           ]
         }
-      }
+      ]
+    },
+    {
+      "name": "2. Needs Ollama",
+      "item": [
+        {
+          "name": "Digest - electric vehicles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/digest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"electric vehicles\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Echoes the topic\", () => pm.expect(body.topic).to.eql(\"electric vehicles\"));",
+                  "pm.test(\"Digest has 5 bullets\", () => pm.expect(body.digest).to.have.lengthOf(5));",
+                  "pm.test(\"Every bullet has a sentiment label and phrase\", () => {",
+                  "  body.digest.forEach(item => {",
+                  "    pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(item.sentiment);",
+                  "    pm.expect(item.phrase).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(item.bullet).to.be.a(\"string\").and.not.empty;",
+                  "  });",
+                  "});",
+                  "pm.test(\"Overall sentiment is a valid label\", () => pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(body.overall_sentiment));",
+                  "pm.test(\"Headlines were fetched live\", () => pm.expect(body.headlines.length).to.be.above(0));",
+                  "pm.test(\"Agent called all three tools in order\", () => {",
+                  "  pm.expect(body.steps.map(s => s.tool)).to.eql([\"fetch_news\", \"summarize_headlines\", \"tag_sentiment\"]);",
+                  "});",
+                  "pm.test(\"Mode is reported\", () => pm.expect([\"agent\", \"fallback\", \"agent+fallback\"]).to.include(body.mode));",
+                  "pm.collectionVariables.set(\"ev_latency\", pm.response.json().latency_ms);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Digest - same topic again (cache hit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/digest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"electric vehicles\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Served from cache\", () => pm.expect(body.cached).to.be.true);",
+                  "pm.test(\"Faster than the first call\", () => {",
+                  "  const first = pm.collectionVariables.get(\"ev_latency\");",
+                  "  if (first !== undefined) pm.expect(body.latency_ms).to.be.below(Number(first));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Digest - ISRO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/digest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"ISRO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Echoes the topic\", () => pm.expect(body.topic).to.eql(\"ISRO\"));",
+                  "pm.test(\"Digest has 5 bullets\", () => pm.expect(body.digest).to.have.lengthOf(5));",
+                  "pm.test(\"Every bullet has a sentiment label and phrase\", () => {",
+                  "  body.digest.forEach(item => {",
+                  "    pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(item.sentiment);",
+                  "    pm.expect(item.phrase).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(item.bullet).to.be.a(\"string\").and.not.empty;",
+                  "  });",
+                  "});",
+                  "pm.test(\"Overall sentiment is a valid label\", () => pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(body.overall_sentiment));",
+                  "pm.test(\"Headlines were fetched live\", () => pm.expect(body.headlines.length).to.be.above(0));",
+                  "pm.test(\"Agent called all three tools in order\", () => {",
+                  "  pm.expect(body.steps.map(s => s.tool)).to.eql([\"fetch_news\", \"summarize_headlines\", \"tag_sentiment\"]);",
+                  "});",
+                  "pm.test(\"Mode is reported\", () => pm.expect([\"agent\", \"fallback\", \"agent+fallback\"]).to.include(body.mode));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Digest - stock market",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/digest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"stock market\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Echoes the topic\", () => pm.expect(body.topic).to.eql(\"stock market\"));",
+                  "pm.test(\"Digest has 5 bullets\", () => pm.expect(body.digest).to.have.lengthOf(5));",
+                  "pm.test(\"Every bullet has a sentiment label and phrase\", () => {",
+                  "  body.digest.forEach(item => {",
+                  "    pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(item.sentiment);",
+                  "    pm.expect(item.phrase).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(item.bullet).to.be.a(\"string\").and.not.empty;",
+                  "  });",
+                  "});",
+                  "pm.test(\"Overall sentiment is a valid label\", () => pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(body.overall_sentiment));",
+                  "pm.test(\"Headlines were fetched live\", () => pm.expect(body.headlines.length).to.be.above(0));",
+                  "pm.test(\"Agent called all three tools in order\", () => {",
+                  "  pm.expect(body.steps.map(s => s.tool)).to.eql([\"fetch_news\", \"summarize_headlines\", \"tag_sentiment\"]);",
+                  "});",
+                  "pm.test(\"Mode is reported\", () => pm.expect([\"agent\", \"fallback\", \"agent+fallback\"]).to.include(body.mode));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Failure case - no news found",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/digest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"qwxzplk\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Empty digest, no invented content\", () => pm.expect(body.digest).to.eql([]));",
+                  "pm.test(\"Graceful message\", () => pm.expect(body.message).to.include(\"couldn't find any recent news\"));",
+                  "pm.test(\"Not cached\", () => pm.expect(body.cached).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "sentiment-service directly",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{sentiment}}/sentiment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texts\": [\n    \"EVs reach record 31% share of global passenger vehicle sales\",\n    \"Floods displace thousands across Assam\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"One result per text\", () => pm.expect(body.results).to.have.lengthOf(2));",
+                  "pm.test(\"Phrase is copied from its sentence\", () => {",
+                  "  body.results.forEach(r => pm.expect(r.text.toLowerCase()).to.include(r.phrase.toLowerCase()));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

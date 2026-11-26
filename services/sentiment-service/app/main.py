@@ -1,6 +1,7 @@
 """sentiment-service: tags each digest bullet positive/neutral/negative with a supporting phrase."""
 import json
 import os
+import re
 from collections import Counter
 
 from fastapi import FastAPI, HTTPException
@@ -12,6 +13,8 @@ app = FastAPI(title="sentiment-service", version="0.1.0")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 MODEL_NAME = os.getenv("MODEL_NAME", "llama3.2:3b")
 LABELS = {"positive", "neutral", "negative"}
+JSON_OBJECT_RE = re.compile(r"\{.*?\}", re.DOTALL)
+FALLBACK_PHRASE_WORDS = 5
 
 PROMPT = """Classify the sentiment of this news sentence as positive, neutral or negative.
 Also copy the short phrase (2-6 words) from the sentence that best supports your label.
@@ -35,18 +38,43 @@ class SentimentResponse(BaseModel):
     overall: str
 
 
-def classify(llm: ChatOllama, text: str) -> SentimentResult:
-    raw = llm.invoke(PROMPT.format(text=text)).content
+def parse_json(raw: str) -> dict:
+    """Read the model's JSON, tolerating code fences or text around the object."""
     try:
         data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
     except json.JSONDecodeError:
-        data = {}
+        pass
+    match = JSON_OBJECT_RE.search(raw)
+    if match:
+        try:
+            data = json.loads(match.group(0))
+            return data if isinstance(data, dict) else {}
+        except json.JSONDecodeError:
+            pass
+    return {}
+
+
+def grounded_phrase(phrase: str, text: str) -> str:
+    """Return the phrase as it appears in the sentence, or the sentence's opening words.
+
+    The phrase is meant to be copied from the sentence, so a phrase the model made up
+    (or paraphrased) is replaced rather than shown as supporting evidence.
+    """
+    phrase = phrase.strip().strip("\"'.,;:")
+    if phrase:
+        start = text.lower().find(phrase.lower())
+        if start != -1:
+            return text[start : start + len(phrase)]
+    return " ".join(text.split()[:FALLBACK_PHRASE_WORDS])
+
+
+def classify(llm: ChatOllama, text: str) -> SentimentResult:
+    data = parse_json(str(llm.invoke(PROMPT.format(text=text)).content))
     label = str(data.get("sentiment", "")).lower().strip()
-    phrase = str(data.get("phrase", "")).strip()
     if label not in LABELS:
         label = "neutral"
-    if not phrase:
-        phrase = " ".join(text.split()[:5])
+    phrase = grounded_phrase(str(data.get("phrase", "")), text)
     return SentimentResult(text=text, sentiment=label, phrase=phrase)
 
 

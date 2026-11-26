@@ -54,5 +54,13 @@ def health():
 def digest(req: DigestRequest):
     try:
         return run_digest(req.topic.strip())
+    except httpx.HTTPStatusError as exc:
+        # Pass on the downstream service's own message (e.g. "SLM unavailable: ...").
+        service = exc.request.url.path.strip("/") or str(exc.request.url)
+        try:
+            reason = exc.response.json().get("detail", exc.response.text)
+        except ValueError:
+            reason = exc.response.text
+        raise HTTPException(status_code=503, detail=f"{reason} (from /{service})") from exc
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=503, detail=f"A downstream service failed: {exc}") from exc
+        raise HTTPException(status_code=503, detail=f"A downstream service is unreachable: {exc}") from exc
