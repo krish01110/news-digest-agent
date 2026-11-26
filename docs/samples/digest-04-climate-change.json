@@ -1,0 +1,114 @@
+{
+  "topic": "climate change",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "negative",
+  "digest": [
+    {
+      "bullet": "COP31 reveals that climate risks outpace global action, according to the UN Chief.",
+      "sentiment": "negative",
+      "phrase": "climate risks outpace global action"
+    },
+    {
+      "bullet": "Climate change is causing deforestation and habitat loss for certain species, including a colorful bird.",
+      "sentiment": "negative",
+      "phrase": "habitat loss"
+    },
+    {
+      "bullet": "The peregrine falcon's habitat could expand by 74% due to climate change.",
+      "sentiment": "neutral",
+      "phrase": "expand by 74%"
+    },
+    {
+      "bullet": "Global warming is accelerating faster than ever recorded, scientists confirm.",
+      "sentiment": "negative",
+      "phrase": "accelerating faster than ever recorded"
+    },
+    {
+      "bullet": "Climate change is a growing health emergency, according to the Lancet Countdown.",
+      "sentiment": "negative",
+      "phrase": "growing health emergency"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "COP31 and the Global Climate Governance Challenge",
+      "source": "Drishti IAS",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPeFpxcnpoM2RDSHpibzBFWGw4ODdGN2pubXBSMUdjTTgxLXhRMzZ0ODRVMHlETUdWbm1Eck4yRkRaaGFqME5SY3hlNHU3T215NU5uRHlORzFrRThLOUxoenNFQ1N1RnV2aXBpTERWUkNFTEptUVFyRlRKakctTWdjT2pvVTZERkY3M3BqSS1WQW0tZVZJbHJhLU1xRWItNzlZaTVGWGJhRzF6U201cEc3Njh3?oc=5",
+      "published": "Thu, 26 Nov 2026 09:59:30 GMT"
+    },
+    {
+      "title": "A ‘stunning,’ colorful bird losing ground to deforestation and climate change: Study",
+      "source": "news - Mongabay",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPR0VoSUpseFRPcFRDSUJZcDFqQTFyaUExVTUzek1oREtOcnJScGY2blFvVEJWcXNrb3Bza2ZWb2VKcC10cHdHRk5NZE1qTE9ONHVGMW5lQzFoc21hTUxhWjZyUU5oaGF3Q3dsSjNxZFdGV0tqZGMxZGRuYzNqUmhoNlg5QzdrZzRfQkJ4c3ZoVGZPSHlQRTBVVXRBM2RzWG9rQzdCWHBDVUp6VnZjVFI2Y04zV1M2QdIBuwFBVV95cUxNdHRsTU5yRkhIZXRDS1A4VFZudjFCM1ZvaHFES3B5YnYyRFZOU24wU2ctVC1fWkswRi05Y0NnUVdyQUFkZW5CU2lKVWhZblFNQ1Q5R3MycHlWS0pycF90NGhSYXhEMnVuQy1RZlNTOWtWWEVuV202cy1NME5HY0VtWDVYZ0dFaFNmTzVad0RJZm5kY0JIMUJqRHlsN1ZoSlJWQVBGRzlSQU5ENlJtcGdqTTFPQWwyTC1nNnZN?oc=5",
+      "published": "Wed, 25 Nov 2026 16:11:08 GMT"
+    },
+    {
+      "title": "Climate change may expand peregrine falcon habitat by 74%",
+      "source": "Inshorts",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPMFE0YVhxVnpydjBNRGRaR1BSNG1jNXUtd1dMVlE5TXZ5bnhPOFZtYlZibTRGeW40SlZBWUt1Z1Q5bThoRVNtd3h0cEd2UzN3YkVHdVdPR2FBRUJCSkR1OHN4VGVQLWkxb3ZFNzRua3hSNTFLUHBkNUVlVHJvNUtjLTlCM21CSU1ZalJYVmlUSVdxa2dVdXFaWXcwQnQ5MmR0OEE?oc=5",
+      "published": "Thu, 26 Nov 2026 11:35:54 GMT"
+    },
+    {
+      "title": "COP31 reveals how climate risks outpace global action | Daily Sabah",
+      "source": "Daily Sabah",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQR1dvbHN3Sjhid0k1SERkWG1hdVAzNkttQTZpT3R3djNjT0JEeWFWcjBxV0lFYkxtQm5tbXNJbnZqV2I2enhGTzNQXzlWSFF3TlVaSWdRNFd5ZWxlUkt3Vk1panR0NTlJQTB6bEY2Y0I1LUEtQURHb2Y4TkRxN09TcWtXRWNJSndfbFFJM1ZwME5qZndELXNvM9IBngFBVV95cUxPX1psMm9LOVhwZmw4ZjI1TUxxWmpna2lXQXdBMFBZaUQyWnd0YW1lekk1REl4eDJleXd6X1pEX1ZxdHZpWGRxNlhDcU9oaDJleUpaT045Y2pHSzZ5NmUya01Ndk9qNzJQTGZ6Zm4tOW1hXzRsVzB2bnp1SVhaNUZvTmZZbnNBbjdGSDlRZWViX0FqUUp0bUJNUnVwYXV5Zw?oc=5",
+      "published": "Thu, 26 Nov 2026 12:43:34 GMT"
+    },
+    {
+      "title": "COP31 ends without climate pact as UN Chief warns there is 'no ambiguity in science'.",
+      "source": "Welcome to the United Nations",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOcnpRNFAzd2JZN05CbDVFUmNiMmJxUUZmalFhTFJLVUlwUThNUnBzUUhkeXVBX0NuNXRFSzZuZ0VSWHk1TGdFUHZmZUZSUG0zcHU0WW1yWHlpV1R2Ym9FYk5LbGhCYjliYmFxdjh3R3d1a2Jka283Q0FjWXNGUU5ZM3Y1RTV3NklEV2M1c3NVd1lUVVV4RHVTSWNFdUZReHdxWVdxNGZob3FpSkYzcGc?oc=5",
+      "published": "Mon, 23 Nov 2026 17:33:16 GMT"
+    },
+    {
+      "title": "An enduring climatic burden from past peatland drainage",
+      "source": "Nature",
+      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5pTlpVTnJPSmVqX3NIaGNaRDdReEx0MHRXUW50X1dvMV9GdEllc3F6N3ZfWWFsS3JuWWlSS1l0YmdDbFR4OWsxWmVKWW54SU9RWXVaS2xTTkdyeGJDTHFj?oc=5",
+      "published": "Thu, 26 Nov 2026 00:28:51 GMT"
+    },
+    {
+      "title": "Tackling climate change: Is a fairer world possible",
+      "source": "The Tribune",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPQXNPaWZfT202cUJfVnZPOC0yV3FXNFc4a3NoOHk2bUVDbl85U0xEM3NMTXd5OXAyTF9mZFEtdmpMTGRXUE5xdXlKZThyRnZoWk05QlZjYVZ4UDdzNmp5UmhxSjRMcl82anpWX0dsbjkya0V3djc2VWxmeGRwN2VMX2N3MHJGRklCZ3hvd2VkUzJPVjUtYzJyadIBnAFBVV95cUxNenVKNU04TjNzYmtJeF9TTmo3ekJzcHZpbWl3TEQwbUxWZ3l4a2x0WGR6S015TmkyVC1EMU4zaVpUSm5mSHBUamZ5eHFVdTFmYnVkblBMZ2ZCTnhhM21oVEd0UkpObmlSVGpWd0YtYWRzdGNiTzR4QlVuRU13TFY5SmdvQmJOTjVPRmVvSER1MXNXNGZtQ2tIMjNRNzY?oc=5",
+      "published": "Thu, 26 Nov 2026 10:35:26 GMT"
+    },
+    {
+      "title": "Climate Change Could Help World's Fastest Animal Expand Its UK Territory By 74% By 2080",
+      "source": "Asianet Newsable",
+      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNMnRnVHRCSEQ2Q21pZURsWHNtRGlHVXpaa1djZmRkeFRBWE9wU3h0MlA5WXVkSW51c2xSNlpZOV8wbWJJSndUbkRQNmZPU1ZhT25va3RfdnBkUU9aa19QRURtQkRVaGlNNTBOMVl5SWVvNWRZb1FON0gtQjFMVm81OXUzaXdRNG43ejJFZWhIMzA3bnhaT2JsTEE3Z0VjTUhqT3hUQ0FZel9acFhRd0t1OHdUTXBhdjZreDdZejMwRmJQMWpPSlphNkJtOTh0M1ZBNTVNMF9UOFJBYy1Fb0pIbHRQNDRBZ9IB6wFBVV95cUxQOU1mbUhKcnlZbGZmb01GTXRaWGh5N180Vmt2RW1UX0N0MVJ2OHctbXJyNHdxZEdoZGl3OU9tWWRXX3dubEpRTmZfVW9xRmd3NklxaU0zOE9zRW42STlrTENxVlllRE9oY3B3b2U2aFFVdVozMGZlelNiVm5YbVJpdHdCUURQR0RyZGNwdVhTT0xFSkZxSl9fTEZVeU5XWk5kUHB3eGFiV05IOTdCWnBPVDlZdHIwX3NHQzhLYnllLW9WSlV1bXE1RG5xRndJYWpqRWtEUWVLak9uQktXX0pSMnFYaWx5cWZleE04?oc=5",
+      "published": "Thu, 26 Nov 2026 11:25:41 GMT"
+    },
+    {
+      "title": "Scientists confirm global warming is accelerating faster than ever recorded",
+      "source": "ScienceDaily",
+      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5PX29pWUpRNUpiYXY3ZnVhSDFNdXpkU25pVUQxaU5ac1lldVVhUXVjWjh3b2NJd3I5aXpCOTFQeGFHcHVlVkZpa2IzSDZ2b2loRWJjRnhOTFZ1cC1neHdwa1hWaHphZ3llZWpHNXZObw?oc=5",
+      "published": "Thu, 29 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Climate change is a growing health emergency, Lancet Countdown warns",
+      "source": "World Health Organization (WHO)",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPNDYyZUV3WUpvSDRLNU5PY3V1a0ZTM2ZIVGpvRjRuaXF4dkNGU0RXb0wzYkFiWE91S3VfVUVZZ0c2amFaMG9oQ3MtSWpLbEtYZzE2ME9seEIxNVotVFV6Z0hHYUU2YVhRb2hlcVBpazB4Z1ozMHdwaS00dUx6SDRBckJJcVlac0RYWWFNRTdDNXY5ZWNVQmtsUGQwQ2FIa2pVRF9KNHlmYTNrWHlWVUE?oc=5",
+      "published": "Wed, 28 Oct 2026 07:00:00 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='climate change', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=negative"
+    }
+  ],
+  "latency_ms": 31395,
+  "cached": false
+}

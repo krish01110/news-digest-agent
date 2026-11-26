@@ -1,0 +1,114 @@
+{
+  "topic": "artificial intelligence",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "neutral",
+  "digest": [
+    {
+      "bullet": "A recent report highlights the significant market risks associated with AI firms, with a $4 trillion exposure.",
+      "sentiment": "negative",
+      "phrase": "significant market risks"
+    },
+    {
+      "bullet": "The debate over AI rights is gaining traction, with some arguing that AI may be conscious.",
+      "sentiment": "neutral",
+      "phrase": "gaining traction"
+    },
+    {
+      "bullet": "AI is being increasingly used in various industries, including education, fintech, and content creation.",
+      "sentiment": "neutral",
+      "phrase": "increasingly used"
+    },
+    {
+      "bullet": "Researchers are sounding the alarm on AI safety risks, prompting the UN to seek rules and guidelines.",
+      "sentiment": "neutral",
+      "phrase": "sounding the alarm"
+    },
+    {
+      "bullet": "Companies like Zoho are leveraging AI to boost productivity and efficiency in their operations.",
+      "sentiment": "positive",
+      "phrase": "boost productivity and efficiency"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "AI firms' $4 trillion exposure amplifies global market risks: BOE",
+      "source": "Business Standard",
+      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPMEN6clBldlhOTFlWVnkzYjE0OEdyZjdFM2wxSVR2eDZxUkxLal9LTFVmX1NUbDJ3aFlxTi11WG1oNEFtY3AtMmQ3ZDJmbW0xb2dQRm5tZTdfQ0JpZDhBT2FuR0Jxa2NlNk5IYUQ4RDRzamhZYjlFWm9LZFo4cl9TdEZBanR5U0djdlVFLWRjaVltQnJUX2Zub25RY0F2X0o1aEQxSzVWU1lLX2xNRUpCX3ZmemJieEplc2NGS1hLejNUVjJfQTBPVU40Zk9NdWFjNUVWbWZHX0ZNNkdPUGI4QkNhblhUd9IB6wFBVV95cUxQLUpXc2RPS1YyRkR2LVFTNG1COVg2UHo1VmduMjBOZjE2N2R1SnNsRDJqLS14akpUdllTMUczUzI0NmdZa3d5RHY4eUhOWS1KUktqZ0FRX0I2bnkzWjdCRUVISWtlNWRKVzJWc19YellfRV9BSkowcklKSGJpSTZRdXktTVVCS09XNDFGeGRHZFF2OE1tazRLTlkxaXhYV1REX3puQ2JGMXFDWkVGMmpvaTQ1UXFCdC1BN2lQVlpEYlpVME1HYmc2SEYtZkVIbG9SVHVqSVlROGh5dWtkNEM0NGJxdGFRemcxcnZN?oc=5",
+      "published": "Thu, 26 Nov 2026 12:23:31 GMT"
+    },
+    {
+      "title": "Innodata vs. IonQ: Is the Artificial Intelligence or Quantum Computing Stock the Better Buy for 2027?",
+      "source": "Yahoo Finance",
+      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQeXlGUTRCcHplT2pLSUlwT1NDMVZWOW81UDAtMWE3ck9pMUh4aU93dmZNdkpaT0tYZlBGZWktRWljRElzcHBHVjB0VEhxeUd4Q05lUFFtT1FqNVNZclMyOEZ1LUFxM2J0VWFTV0R1eFBIZmdBdDNIMTVVajhpemlINi1YbjNYQlNWclZYU283YWptWXc0UFlDU2tmOWM1ak9nMnM4aTJxcw?oc=5",
+      "published": "Tue, 24 Nov 2026 05:22:00 GMT"
+    },
+    {
+      "title": "Swarm intelligence for surfaces: Miniature robots bring artificial skin to life",
+      "source": "Tech Xplore",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOYzJGa0NLTWUyNW94VGp5YkhfVGNKaFJKVXZ4VWJ5MzN4YmMyQU1SdEM5MkR4V2ZQV3BiZUprLXd5QXdxVGd5SVZEV1YzeDBPUGl4RHVzSmp6MkMwRkMyYUgwYjU5T3VFbzk3OXZxZDBDVzVZbGF4cmQ1dXdKdTJoaE9ERnZiSm5iMjRiZjB3?oc=5",
+      "published": "Wed, 25 Nov 2026 17:00:19 GMT"
+    },
+    {
+      "title": "Introducing the Amazon Bedrock Trusted Access API, with Enterprise Frontier Safeguards and Enterprise Data Controls for Claude models | Amazon Web Services",
+      "source": "Amazon Web Services",
+      "link": "https://news.google.com/rss/articles/CBMiggJBVV95cUxNQ2ZUZUdmUDl2ejhwaEtRQm5xU0s3bGlZV3ZVS3pVUjlxS3duVWdzWXVyU0dWXy1MMW1jYjBZWjNpTTlXR2xuMXdNRWp2Q0dvSldtTWdWSFNlVm9IUG1oUGZnVFE4eDVtUlNPUHR5cFJ3Q3lGandOM1owSkdfRVdMUGdwSTNHVWswamNaRFZvOThvZS02cVR5VVE5QVBIMVNaSWgtZ0V4ZXdMSVRwSW8tMXh6MnNWc0lhdTVRbmFDZTdrQ3Jrb09XTVZBM2plbkowdzIxZU9qaG0wazVZS0s4WDlReTNOU20zYnBtdHZMODVtQm9qQk8zMHdlSWVYUnlwUnc?oc=5",
+      "published": "Tue, 24 Nov 2026 05:01:14 GMT"
+    },
+    {
+      "title": "Ministry of Education, AI Office launch ‘Parent’s Guide to Artificial Intelligence in Education’",
+      "source": "Emirates 24|7",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOaG53NWtsT1Vwclc4T3ZQMHhESVYyM051dFFWRmhqUXdOWWx6SkJ2TGlXeFJEckRVTTkzRFp6X0tNN1M4QXpWVmdVNFllNzhCSHBwQ2NyUmNYa19JcGJsRnY3Y3JmcmRxT182clVfQ2l4eVlrTVg1UTNlTGx0UVNjM3d1Y0FCWFBXLXIwbF9yYWNzb1BMRnV3RXJ5eTBBbzMzbTE5QzhsVGZyQkVYdUZIVG9OXzlJNkg1cEF4d0VHNGlmLW52dk1SbtIB4wFBVV95cUxQdXh2NDJyRFBNOEFRTkhleGkxTTFHdGFmRlFHM3hyeDFtQ3BHTGxsTEYxZmQzak02YnJkV1dOaWc0M3NQaEpRUC1IOG1tMkdqZ2lESzdFTVZwZk9QTVlDTG1vZG1QcXNJTzA0V0x1X0p3WDlKb0VDTDQ0NWtRaTRoR1h4SUJ6ZWt3QVNOWjZncmxlVlYycDhIQ3pfemJPTXlaNFpzc1AyQkw3Tnd2VWE0VDg3NGQtVGdpUUhlTFMtUGtZYS0zdHN6SlJ0U3JHQUpsY1dfTFoyTE9hY08zRXJwVlZSdw?oc=5",
+      "published": "Thu, 26 Nov 2026 17:29:00 GMT"
+    },
+    {
+      "title": "Is artificial intelligence conscious? Why the debate over AI rights can no longer be ignored",
+      "source": "Digital Journal",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPdjVta2JqOW9GWUFhSDNVNFE5dlBLa0x2Q2ZjbzlIcjJqNmx5dkxJQTVTWTV2SDJyT3k5U2lCRkVhakszUnpSTlBlMnNLalV5d1pJU3QxX3JEMmRZa2pWVTFYcjVSUHE5Q1pzLWREQVRhTlpiQi1jTTZ4NzJZZlJmcGVxcTdVb1RnajVKQmxSd3VRLU5Mb1RsaVJyZ3ZiamRoQWVWSmhrbEV0bHhVNDdadVJyZG8tUzM2NDhaenVNNjJDOGE0Yi1PM2t2QQ?oc=5",
+      "published": "Wed, 25 Nov 2026 21:22:56 GMT"
+    },
+    {
+      "title": "How Artificial Intelligence Is Transforming Visual Content Creation and Digital Storytelling",
+      "source": "The Source Magazine",
+      "link": "https://news.google.com/rss/articles/CBMi-gJBVV95cUxNQkhxTmJEUE9hc1pxeDAtRlVybVYzaXE0cExTMG96WGJsS1VxU29BRnItWFlGM05oZlVZcVhPU1JfT2tWZFNaQmFMaVBDR215NENDMU02SnRvbkpPWTd4ZV9xcTV2cklURzV2aTJGQXhWa1h0YlpzUlp6NjByZl9lYmoxT1NCMmNMQnVfWTcxUVoycWhTUFpGWkV5RHM4WnpKRVFDdjQtZExYLUszdkFZSnp2ZDZKNmE4ZFItczdYMjVRTWtPUHd2Y19IaUM1TmN0LVF0c0FsZkJ5djZVMFFtcm9mcmtxbEZUandVa0xXY1hJNUFwOUhheVA2blZWSnU5QjRadmlrRHN5WFJNY3Y0WEZkR25IOS1OZ3BOeFkxbWlzS3V5a1Vlc19HdmdJQ2lNcjdCNU5zQVI2M1dfS3BLWl9WOGVlVGlpVmxDRjhCOFVaOW96N01meTRxdnN3NXp6azVCbGJnSjJ5ekY4S0dISVpIM3FnQ3ZzSkE?oc=5",
+      "published": "Tue, 24 Nov 2026 08:00:00 GMT"
+    },
+    {
+      "title": "AI for productivity: Zoho's Sridhar Vembu shares how he uses artificial intelligence to get more work done",
+      "source": "The Economic Times",
+      "link": "https://news.google.com/rss/articles/CBMiowJBVV95cUxQV3JzMVFCRE1mR09KSGhEQmpYRXJ4YXBoQUJZWW9nOTAzZ19ScGlvSHFONUNka1QzWFZnSzdiR3NvSG5aQ1M5VnhHX0ttakVTRFMtNjZFSVA1SnB0OVlJVVpzay05YUg0TndReUtPSnNtY0FNd3JTeWwwZGVrRndLNjd2dVNQamVFMHd2MkRpdWFzTVBXVmtyZ1otbURfc2lOTkhvc3Y0OUprc1NUT0dmZjNObHplTVc0S0lMVVJHLVF5NzY3cjNaVlpPMTMxTVNZTmpUMzhPMXV5QVBRa1NXRExDNUp4N0dfTDZiMTR1OXFVTUVnZHVwRWlobGZYTUlBQjZ6YVRHc0J2azA0LXpmMDBTODliWnFlZE9WNEVkMTFMMVXSAagCQVVfeXFMUHowUU5ZRnhmbXJJMmNtNmt3dkk0Szh0MVRjNWJjOWRuamhzZlF6WHpia1hCQkdlekpTdzF4bk9Hb1paYTBDVzhaUi11VjB4N2VXbFlPT0oybEk0TFgyTVlhNnZ4aVdDTlNPcjhHdkx1TnhObk10b2hFbGY2LUZYWWF6QzFBZjFyeW1hQk5RdmVCXzNOZWlTQ1NySXBDRjVBdmkzWDdrNVZiT3NqeVI3RGNQNWdKcGdVWE10cHAzTG9Fcmkta24wOXV4UUg5Zmh0LWhWRGZwNWR6cFl0N2l0TUR2UVFNNWtmNHA3b2Y1cllMRV9TUHlBR1o1VTZzMm9aTDFycXdOdFRBdElDcmp0ZWJBRUdHVTBiOWN2SzV3NUxjM3NYWUU2djE?oc=5",
+      "published": "Thu, 26 Nov 2026 12:20:05 GMT"
+    },
+    {
+      "title": "AI safety debate intensifies as researchers warn of risks, UN seeks rules",
+      "source": "Business Standard",
+      "link": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNdkxiVXoxN0tLaDd3MmRCbEJOUDg2Y3ByWExrSTREMjVFWWVmSW5faGtmVDJ1ZHZaZ3gwVHhRUHRiV1BKVU5CNGVCeEQ4Z01aVDdkampTbU92M2JlQlNHUHJ2NlhEaUhzMGZXb0E1MVdNR2xyQjJxVWl3VFUtY0thUjVuR0gtVzRRYjg2NFZSOWRSVHd6ajdJaTg4WDIxXzhyTktJdGNmNzNKZW44ekJPWTdmWnJOUW5RSXhCTE9kWENKZ18yMW9CZzkwRDRESlpqVHEyclJYU3R4blFXaklWakRtaHBTTjBERWMyY3c1QzBXOUHSAfgBQVVfeXFMT1FYYmQ5Q1l4LTYta1djTXBzcGdMM2R3V0diemxfZ2hNNHNVb0c2YWQ3S1JMR1VrMWlWV2JtaVF0LXhrRURTMmRLWXdlSHY3RW12X2swWEFiODhFU3R5bGdVSGtfLWFjLVQ0XzloMGhFbXpfRWxQM01JUTdyOTN0aUtMYl9tby14aFJsWUFiN0JscDk5QnBSVVcwY0RId1NVQ200Y2V2Nk8tWThJeHltVHZmX2VXT3BlR0ZVUExmQnkyb3dqN0xSamFNb1plYkpTOGFlOU9YSjdLelp3OHlaQzMyeGRxVjNNUUJHZW9TVDBrQXNrT2JMMU0?oc=5",
+      "published": "Thu, 26 Nov 2026 10:50:42 GMT"
+    },
+    {
+      "title": "From loan calls to checkout, fintechs put AI at the core of operations",
+      "source": "Business Standard",
+      "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxPa2l4NWFlbS0zMEhQTFFla0xlTUYzWTNPejlGZVk0R0VTUk82VERyRXpyQU1lc2RNcnljZ0hqaTEwQU1fTzhDbnJhTjVybC15V0w0cnEwOUJoU0tsSFI3Nlg1VDFXSWpBYVVyYWE5SzA4cXdMcHFfVFpMaURGamRyQVNvM1ZubGM5UUQ4ZTNsN2dIbHYzejhMX3ZiRjR2aHdjWERyZWVsUTc4ZGtSRWtxTWEzT1ZSTjByRklLXy1WNTVaOTRvNER6emttU2F4aWJFSHZZOVhsT1ZwSDNSWUxVVG1RamJtczZpSVo1b0QyZ9IB9AFBVV95cUxQQWhHenZuX3VLSEVuWjdSNS1ibUQtU3M2T1padjgxQWpjdWxrUUlNN2xySC1UYjZBRTFlUGVnb1lqMGhBZzhkRFQzcl9idl9tT250bzRjRDl5VEhSWmxWR050V3lacWJCTzZOOWhjU3FwSy15SDZFSGNpYW00NHJYeUtMbm1sdjk2M2hQZVdObEVUNzdNdmM1OWhMdmFrSHo2WEJqdVhuMXlYRWZhc3YxVUdTdlNxRFFvZVBfSVFhbG00MTRHOTBJRTZmY3J2SW1STVU3R2lSdXg2TTFfYlE3YnRjX0FPdmpmeVlWWERVbnRMcVdk?oc=5",
+      "published": "Wed, 25 Nov 2026 14:52:27 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='artificial intelligence', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=neutral"
+    }
+  ],
+  "latency_ms": 35796,
+  "cached": false
+}

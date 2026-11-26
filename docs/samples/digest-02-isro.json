@@ -1,0 +1,114 @@
+{
+  "topic": "ISRO",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "positive",
+  "digest": [
+    {
+      "bullet": "ISRO has successfully launched the NVS-03 satellite, which was placed in its intended orbit.",
+      "sentiment": "positive",
+      "phrase": "successfully launched"
+    },
+    {
+      "bullet": "The Indian Space Research Organisation (ISRO) is encouraging entrepreneurship among its graduates, particularly those from Marwadi University.",
+      "sentiment": "positive",
+      "phrase": "encouraging entrepreneurship"
+    },
+    {
+      "bullet": "ISRO's first privately built PSLV is set to be launched early next year.",
+      "sentiment": "positive",
+      "phrase": "first privately built"
+    },
+    {
+      "bullet": "The Indian space agency has spotted intense activity in South Asia due to easterly waves, triggering heavy rain.",
+      "sentiment": "neutral",
+      "phrase": "heavy rain"
+    },
+    {
+      "bullet": "ISRO is planning a human spaceflight mission, with preparations nearing completion despite some delay reports.",
+      "sentiment": "neutral",
+      "phrase": "despite some delay reports"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Former ISRO Chairman Dr K. Sivan Urges Marwadi University Graduates to Become Entrepreneurs",
+      "source": "TheWire.in",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNOC1yenFiNUJ4ZzZEV2RyOGhCTU9CeDZhelI4ZUhnQXZYYWFqMlMyQ2EtREt1cU1DQ01sNm1KTGtTOXVPSU0yYUNfQm1vb1lGUGYzLUhwdFFDeF9xSlJXSl9scFFMdm5qVE9GcGxvS2hCRGRwdE5OTFdsUXFsZWtqRTR2RWs2eEw4dS1idFhiMFIwVm5JNVlwVXJCZTBJOU1WRm9PVlRabHBSVXd3UWJEdTZ4Z0F6RmZhOUdQYkc5RkgtTjJZdzBZUtIBzgFBVV95cUxPS1d1UURZUXhWUkZDb19LQTlIVUE1M3M0cXBMZzNqMWI5Rm5vbDZ4MnJWOHZFcEQzUFlFUEdXdTZzbTVxQ05OZFhOa1labmk0RFdPWS00azRkVGlobDFORlJEb0RlNHdCbFB2SGJZX3lQSDBKVjIybndVTHVhempfa3hObnpFTWNsYzYtVWVNR3lDa2ZfR3Y2dS1ZRVNYR01fczZRVzZVbk4xQ0tIRmYzODdpSThOSFg0YkpCY19maDFwbDRLWHg5blpSMENtQQ?oc=5",
+      "published": "Wed, 25 Nov 2026 11:16:50 GMT"
+    },
+    {
+      "title": "NVS-03 launched successfully; satellite placed in intended orbit | Highlights",
+      "source": "The Hindu",
+      "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPMVktUGpfejN5cXVRNHdLZDdibmUxZUF1Sl9iZEdHLU1XUHlZMHFoN2pWR01BcWE4bFJFLUo0ZTNhOVZsVUVTNm5OUldtQjM2U2FXMFhORWUzWUJnUkFsck5vWGhNZ0Z2NGJFci1PaUwwRnNpWEJmYk8wQ2NaRkJLenAwYUpoUy1XdHFyVExIY0VTZW54R0lIR001ZVpJXzJfMERtQnlRZHNfcmZ5TERFV2JBUlQtNm0xTTV3ZW1sMG1Mdjl5OTJyWS0wNmItY1lHSFVzeFBsblRxV1NkcW1HRWhTNnJHUdIB7AFBVV95cUxNRmRlZGMyMjZHVFNfaXcwOHhaWklKVVB4TWpmWFBySTBENUd4eXUzTTk2Y3libGFQdXVqRE1VNjFnalJMa0NYMWd3TzdWdzk1NmI3T0ZuZ005anJxUVRlY2gwTzBuTTRzTFVtSHhBVHBDMzFxMzFkZWlDS0ZWN2ZDZ1NGb2hzVEQydFVsNTZXUnJXVWlfVnlBNldnZnVsOXh2TXctaXg0Y2xXZTN0cW9XVW5DQzlyX1lTWldpRlJEc1hRUGxNYVBVZ0J4MGNTR3BGNVh5Q01ERW9MTnNxMTNNcUNUOTFUaTlVZUpqNw?oc=5",
+      "published": "Fri, 30 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "title": "Pak Space Agency Was Founded Before ISRO, But Then Lost Steam",
+      "source": "NDTV",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQRERkRlZ5dVkwSDg5cDBlX1lBTUpVdktnSVNoTllaWkVEcktqdXQ1YlFjRlZhMFg5Tnl0OGo4UUl5SFp5ODM3MEp1VDhFNkhybTU4WkZxZUJrdU04VmRKclV4eHc1dkdGejRkV3R1bmQ0Y2VMNXdBTEx0NUVLQktJNnQ0M3FyWVlXbWJHdU5KUW5DUFljZFlJZU90TEhtcnFRTXR1enpMN25DLUZ1cTNacmlJeVptcEpMTHN4UC1icXgxYWRnQXZwMk1BRW9LRnfSAdcBQVVfeXFMTl85LVNJR1RQX2dkNldUd2s3cHhvR0Y0VXBSTkcwUUI2YWViVUxsS2ZOX1d3aVk5d2NyR2JkWDRCZ29OQjVMbWJqTE9fdV8tM2F0X19WZk15NVctT0JfTGU4UlBZdUgybzl1ekJBZFkwR25CZldydG5jZTJDaFdvZmNsdTlCX1NaMXBfS003QURYNFZoU3lyTjA1OVA4RkhWUzRSN2ZEbGQzeWhOeEFKMm01MTVVbUtjMVpVYVR0SVVqd3NFRmlGeDYzNkhPcUtmeTVMckJ5YXc?oc=5",
+      "published": "Wed, 25 Nov 2026 07:00:52 GMT"
+    },
+    {
+      "title": "Jairam Ramesh hails Satish Dhawan as institution-builder, calls his ISRO tenure ‘legendary’",
+      "source": "ThePrint",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQVHQxRVc1b3FabEZjQnJKNFBMeE83UDRRSWhaR0pwRkxpQS15U2I2TF8yNVZfdURqa0F6aGhoSkRoeUlCSkJ2SDFXOVBDTk5HY2V2SGVuYTBKbW1LWmFHUTcwU0NfaFZDLVZlRzE5S0c1SHdkT050Njc1bkNYTzV4Y2djYVpvbWZOSFdINWw1ZnFMMDlxNXhEdXVTLWxVSzNXaDZBal93dzRzTVhIZUZnUEp1ZU1vMWZ6dG9DRUJETk3SAcYBQVVfeXFMTmt6RDk3TWxiUm8yNmVuSDQ3WmliZmMwc1RxUWhGRjJQSXNOU2RHVi1sb1ZkZUZmb1VmT1FFZnZyYWM2ZzNJQU9SVW05YjF2aGNWTmE3RGhMVmNaYmZIY1lqYS11V2FCeE1zd1lyTEZORVFsYUowTDlMXzJ2NG5iLUJoRmo3SVdYQlVqb08xeXpOc0xCUDg1Y3pnR0hpZ1lhRDU1ZlE1VTZTM2cta1hZY1dOUW81X2NxazNjdEZpN2xfMWVOXzl3?oc=5",
+      "published": "Wed, 25 Nov 2026 11:45:37 GMT"
+    },
+    {
+      "title": "1st privately built PSLV set for launch early next year: Isro chief",
+      "source": "The Times of India",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPOTdEaTJxTnpJa1JzclR5TEVwNmVzRWZ1RDFGQ1loUHMyNFVhdnQ2M3ZNbThNMGUxNE0zc1B4ZFdmdnhqY1J5c3dya01GMGl4Sk43Wnd5dGFPMWVTYjFPcHE5MVlxVjRoX0FwaFB5YmVkRUtvbk4wRjl0clJiMmxDRzVFNlVzYklEcjJmZ3ZlY2VVNm9FbENiR256UGhQMlVpYlpROFJTSkUycXhSZWdQM2pRa0otLXhSbm41Q0JoQk9DYWlkb2ZCR19pRVBfRWvSAdQBQVVfeXFMUEVlSjdGenRpSk5MTVFQeHZKUUlDUHpDMXpLN1otQ2ZiUEtBSVRmdi15b2FyZi1LOFVQM3J5Q3JKMzlidVVOd1M0VU8zeDFJS1pBWTVqcHVjcy1Tc05tSUhTQ0t0cjlabFlfSUdHZkdoc2pSb19XbE9CekM4SndBZVdFeDNPWWhDSFp6c0tqRXZod2dTdFhJY1dZUHJYNy1BT2RnWmMwSHVnVzR0VUplV3pNVUVvVnJtenpGamxIMjc4cWVVcTZTSDY1WW9zQU1TOTRtOFY?oc=5",
+      "published": "Tue, 24 Nov 2026 22:41:00 GMT"
+    },
+    {
+      "title": "Isro satellite spots intense activity in South as easterly waves trigger heavy rain",
+      "source": "India Today",
+      "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQa0RraGxsLXo4Rlo5TW5qeVdrMGlwSWw4TlpZVGNuTHdtRUhYMi1vSXJmUjl6TmU2NndPOG41bUpSZl8xU2ZsZWpDdjUzSF9KMk9QZHlWQWhxLUhlWmJ0VVpKZzc2OF9GNDhDZUdTX2FFeE1YTE1rLUZOcnlsU1JwOU45SGpsWlVFNnZ0YVljTklkYUlxZzl6ZkRWc200ZXBsTUxrZVJsZzZ2RlpYRjJ5WkRfM3QwQWh3Tm5WZTRFSTRwZEZfUnUyamdnZFhJODJHVnQzaXlnaGRsZ9IB3wFBVV95cUxQR3lpTXZnSF9PQlNWWkxESWFvbEdWbG9ETUlYTFBBLWc1X004R3EwUWt2Mk9xLURiNlhkUUc1OE11UlhKYjJBNW0xQlA5X3RTT2QtMWpIMjdpTnFkSHpldWtGWnpUUXhlT1VrMldnb1ZiUHUyOEdxZTJ5NUFxSU14aEJmal9PaEFGM192ejJHd210U2tjR1FoX0pRVXM5V0h0QV9ZZ2h6eEdDalZyMXJBdUtnSDdZYUQyZEQxMkZUNlIxMWtTejhXUTZ5NWRHMW9FLXZTTWI3allsbFBHbXlv?oc=5",
+      "published": "Wed, 25 Nov 2026 07:54:48 GMT"
+    },
+    {
+      "title": "Human spaceflight mission on cards, says ISRO’s Govindaraju",
+      "source": "Deccan Herald",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQWWNWM0xmaFJnQnRrU2lHblBRSXdSSUNzaU1vNlNoa0dGcTRVeFdiYVlVdUZWdzJOUzMtYm8zbUwzUF9ReVkycTVYRmNfUE1PcWlGajByY3Z1cTQ0NU9ndUVGVVdwMlVZMjFIYnBsYXhNUU9LUjI5WVVhUW92ckoycFZHWGxsTmVoRGlwNzdsbW9RbmxrRzg1dy1WQ3FidkU5dG9JUHA4b0xuNmJ4V2lVTA?oc=5",
+      "published": "Wed, 25 Nov 2026 17:13:29 GMT"
+    },
+    {
+      "title": "JAXA unveils Chandrayaan-5/LUPEX rover prototype in Japan with ISRO",
+      "source": "NewsBytes",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORjAydW5jeTN0emxYZzdLckZ3ZThDcnhhUlRXQkh0SmFDREJ4bURScl9zT0xoRHlkR0tObDV3ckJzTGF0YllfWnhRRWRQZlhzR1Nib1FwZ0F4TVJUVDNvTUZUZ2xBMHFUcW84MzRna0VRYV9SN0FZMmNmQldNUU9qa2RPN1ozRE1CTlZfS21BZ2VtdDRtWGM5SjRfbmUycXoyX3pmM0VtRUNDRjJrZlMyWnJnVQ?oc=5",
+      "published": "Thu, 26 Nov 2026 15:16:23 GMT"
+    },
+    {
+      "title": "Gaganyaan mission: ISRO chief says launch preparations are in final phase amid delay reports",
+      "source": "Open Magazine",
+      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQN2VjQ1N5V0ZJbUhNM2dVTTBmcHVVSnpBR0NqaUwycFpWMzQ5X0thWFNNc1FyR3pBU1JDMzhBTi1zeEc3VGxtZTU3X2pfZ2NXTldOMGRobTF4YmpTcTd0eWw4UVMtUWZ1ZTFhdEVLalVhaDZQeHVJU25sakQ0R3RiNGpkQTJkT2tVX01HWWNFZldhSk41bDhGU0xzaEhkcnBaY1NSV3RlZU1pUUhWUjZTeUluX25uSUtJbzdjeXhvMUxLYzg?oc=5",
+      "published": "Tue, 24 Nov 2026 10:34:29 GMT"
+    },
+    {
+      "title": "Video : Pavan Sadineni CONTACTED ISRO FOR THE MOVIE..! | ఇస్రో టీమ్ ఏం చెప్పిందంటే..?",
+      "source": "Telugu360",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQQ2FaQlJiVFdmejVzRU1laUlDU0RYamFJTzZuMml0Ym9USjNuRThiT1FJdUpqMkNDQzBXQkJPOHVDWlFWOHNid2FHbE9oYkpPRXFPdDNjTWNuQVRUY2IyNnM1NkZYZE0wX29UV0pOQUNqZG5rdzJNckFhTGl1WGRoeGJR?oc=5",
+      "published": "Thu, 26 Nov 2026 10:00:03 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='ISRO', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=positive"
+    }
+  ],
+  "latency_ms": 0,
+  "cached": true
+}

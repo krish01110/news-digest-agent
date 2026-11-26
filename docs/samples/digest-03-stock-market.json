@@ -1,0 +1,114 @@
+{
+  "topic": "stock market",
+  "message": "ok",
+  "mode": "agent+fallback",
+  "overall_sentiment": "positive",
+  "digest": [
+    {
+      "bullet": "The Indian stock market closed 400 points higher, with tech shares leading the rally.",
+      "sentiment": "positive",
+      "phrase": "400 points higher"
+    },
+    {
+      "bullet": "The US stock market saw a mixed day, with the Dow rising and the Nasdaq falling due to an AI selloff.",
+      "sentiment": "neutral",
+      "phrase": "mixed day"
+    },
+    {
+      "bullet": "The Dow made a stunning rebound, wiping out a 1,100-point loss from the previous day.",
+      "sentiment": "positive",
+      "phrase": "stunning rebound"
+    },
+    {
+      "bullet": "The NSE surpassed Deutsche Boerse and the London Stock Exchange to become the third-largest stock exchange by market cap.",
+      "sentiment": "positive",
+      "phrase": "The NSE surpassed Deutsche Boerse"
+    },
+    {
+      "bullet": "The NSE shares hit a record high, with the market valuation reaching Rs 5.88 lakh crore.",
+      "sentiment": "positive",
+      "phrase": "record high"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Stock Market Highlights, Sensex Today: Sensex Closes 400 Points Higher, Tech Shares Rally",
+      "source": "NDTV",
+      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPeUxLcjh5YlpmYjF1X0d5djhnbTF4eFAxWEY0ZVFrNTVFak9mdnM1S016a1E2MzAxNHZKaExfb1dpaG1fYTF6ckZuRXRMMVpnalNZY01UTXo3V05URkMzb1Q1R2J5czNCNUFQYXNpSElqeGl3SHBBZThxQkZUamlsc3pOeXhoNFBzektDdUc5eUZhMjFZRWx2b09HNTZrMTh1YlhPNXd5dmRvbmFTNXZrSkpsSTByd3BDZ29Gb1RXcFBqSVhmaG1KQ290cjJldmlU0gHYAUFVX3lxTFBQWmYwb1hYMmU1b0RNRkJLV21SS2xJZEF2X3pIYUVmdlFfNWg4emdQeU52OVdjYlJtRzc5MHI5X3pLcmhlcGFYVm9Nc2VZdW9fS3RLbnNiaEV1TUVueXFnRkxrT1RPSjVjQjBuTW9KcUtWSDJkMjV3VmdGLS1OUG5Sa0JqNXBKakNsRTRXVktNbkVsV3NGRWRmN2JoTEZNWUY5bGl1NHNSSElOM2VoRVJ5ZWpNYU50RW1MTjlzV2VTUmlFaVBFZzVHSi0tYUNEb0FuaXNOR01WNQ?oc=5",
+      "published": "Thu, 26 Nov 2026 11:01:33 GMT"
+    },
+    {
+      "title": "Stock Market Today: All You Need To Know Before Going Into Trade On Nov 26",
+      "source": "NDTV Profit",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPS1ZnWVkxc3hPUTIwTDVDNndscGpLczhmTGszQzhTZ184endERUVfNTJIR3RyV2lTbFNCN1UtMWlUZzh2bk40dHd3UGpib2NDdWVWUkFIOGltUzl5bEtSbmFnd1pPUnhXYTBUcHFuc0VPMURZLVZOQ3VBb1pZNnJSdjAwNGJrNU9ubnhZeFpOVkk3djhJaEYyMEYyMmtwT3dsLXNzODNmcnFBTzh4RlI4?oc=5",
+      "published": "Wed, 25 Nov 2026 23:30:01 GMT"
+    },
+    {
+      "title": "US stock market today: Dow rises, Nasdaq falls as AI selloff hits Wall Street",
+      "source": "BusinessLine",
+      "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOTmE2TDVWQmhjSURqUmJRY1FRd0M2US1CMjBjQXF5Ukt1RkZ0S3o3N19QU3lYNkVWbEJSNlFPTmRSRUV0aWctVW5icUNRUTk0LURybW5lRjVUNmNpcFlYdzg3NzlHclBRTzYwTDhScnF4dFNWTUlPTThDQnhnZDE5VFNrLVp0b3N4Tjl2Uk5nSHo1YWpoZTVtQ092ZXZLbTlVN3I4RU1QWmQzTFQtdkFvM2wzYVUxT0huVm9MYU1pNjhUcFNCMkhIdm40YU9heFFGdGt3S2dfT1NPWHpRVTFEbExXYkvSAesBQVVfeXFMTW4zeWpKdDJEdjl4VjN3QUQ5MUlVVTJDRVhfUkVlWmJhLU9uLUNsNmVzdFZ6eTNhQU1CMFNSbzdPTHpHUWhidzFKNnlGSDdSOHVQOXNJN3VmdUtHdzJPdHp0WXQ0UDJDbVRReklvOHNEYU4yU19LV2Jicm5OcEZ1NGdwMnU0N180S2hOSGFLUjRYcmU1SW52Zk5pLVBLNGxRcDljeW12aDhJM1owbzdJdktHc0xRdDZRYkZOcUhZblNheHhBemVQdGQ5Zi1QOUppam1yM3M2aXllZlNRZEF2azBUZmN3U3ZNWjBnVQ?oc=5",
+      "published": "Wed, 25 Nov 2026 23:42:09 GMT"
+    },
+    {
+      "title": "US stock market open or closed today Thursday, 26 Nov? Check NYSE and Nasdaq trading schedule, holiday calendar",
+      "source": "Livemint",
+      "link": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQQ2YzWDVkQWI0RTZJaUpmVmE0cjlaTENleXJRQ20zVm4wTkFnZ2VNa3JmbDNoeGFKdnhzci1vUWhBZFV4MFlBTFQ1VDR3NXVaWWRrdFVrMFBYcV9DX0J1ZmVreEhGNkFRbU5yaXpLd3ktcVhXNWNUT2dSdk5tbUZPYlhTcDNjVVY1QW1VQko2elo0NXQxam5jb1c4aDlPeXUtSnpPNmFjaDAxczE0aU45cVFvclZqX2M0RzBxRjl4U3NpcjhGanBQQjRUZGRKMDVWZkVoTzNHdHc2U3l2NEV6cFVOcHdiWDlhR2N1RmhBSVJ0aVVqSXFjeE9FcmRsbkNzZGtVOVdya1hRUdIBjwJBVV95cUxObnhKdnA1Y3FDWkJYa0l0eEJIX0VQbXF4Q0s3MWZpa0EtdjRPZExHRElxRFhzTkJjVERUeWQ0NzJHLXRyV0dza2hkMzZjU1J1SmhvZWh1S1JXYXdCbnl2aHFwTi1ZRWdVcks0QzN1NnUtMnNZVm5ra0N1eTN4Uld5UTVQUTBPcF9hY0x2NEMtOWZqQW5CS1lYR0JtU2Y4d2dFSlRZQktMbnRvTU9PVVVzM0pCOGRzbUNuRE5PcjhiVzNhNkFIRDJqMHJWRWlucDc4MGxRTDhDMzlTcnM5clVVbjdpQUhIMjh0THVpUTZ1QUdpR1pRWjd3RkpuQzJvWWwteERDaTdiN1pMZU1vajk4?oc=5",
+      "published": "Thu, 26 Nov 2026 11:06:08 GMT"
+    },
+    {
+      "title": "Dow closes higher Wednesday, wiping out 1,100-point loss in stunning rebound: Live updates",
+      "source": "CNBC",
+      "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5Jd2QwOVppNGtIY3I5ZXgyVmZKQzJ3SzZvVnVydTJHQnliRXBCR2RiQTBMeXExQU16TnpPQzkwWVl2Q0FKV055NzJBNE4tMGQ0UmlFMFdnQ3o1OG9tR2JNd1Z6Ymk5cGtDVFBxZjJPT19jblIxZ2lwRdIBfkFVX3lxTE5qZGNISDFwMjNGQUoxc3ZlT1JFR1A5Zk1oTmJSX1kxWVFOWUZscTZGTWh2cHdfMW92SzVCbXdBR2o3YWJUVzN2TXhfOUdhSUZpdFNyNXBaUjdseWpuQklwaVgzaUlGdkJqNm54TWEyVTluWVFYVTZVMVptNV9xQQ?oc=5",
+      "published": "Wed, 25 Nov 2026 21:17:00 GMT"
+    },
+    {
+      "title": "Indian shares inch higher as markets on track for best month in over six years",
+      "source": "Reuters",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOS1dVNjE1VmF6TUZ4WkxrMEg4SFJFZE1uOEVGV0xHUi14S2U4M1hPUjFCQlhRNVNORkRaODZmUEl6YzFPNFRIMWNxNDFDUGQyeWFnSnA3SGIzX3NMakcyWE44ZlJmN0pJNFZVSy1idThrNk5FTnJQeUtKMHVKN2VvQkpKR1pTWWJFNHExRUhiRndROVlLUXRWWTVGaFhGUFVIN2NsLTI1akRuNEgzNjkwWll5STlpQ3c?oc=5",
+      "published": "Thu, 26 Nov 2026 02:41:00 GMT"
+    },
+    {
+      "title": "Michael Burry Makes Surprising Pivot on Stock Market",
+      "source": "TradingView",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNOWNMMXZfcUhJcUV4RXhaRVhDRVpmVmdzYTRZc3ZBbi1IbkdNNkhkZUZkMjd3cFdtMk4ySVlzLUJNUXg2TWRmX2NzcnNqSGlTbEdMeG9aZlF2T1d5a2JIN3ZZb2FzelRlY3VheTNLa2N3a0lTV2RuVlRiVmJlLTVXcUowUzJXX3V1dUZxVUtoc00xZ3VrYVQyY09KSzFGanRhT1NVRkRVNVlaSllhbkhqcXNR?oc=5",
+      "published": "Thu, 26 Nov 2026 14:14:51 GMT"
+    },
+    {
+      "title": "Why is Max Healthcare stock surging despite regulatory headwinds?",
+      "source": "Livemint",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNOExwQm5IMmN5bWZsQmVUOFBkVXpubEFKVHBOOUdDTjVFNFZvMXZ5d01DUzRPZVVIdkhKdWQ3NXJhMG04TkxLbllENi11Um1PZXRCanVkV052Z05CRmlZeGNiYjlMaGdibG5JQkx1UkNnLWFyWldFZWRVYzU3d3lpLWtuVHlaYkhIMTk3YVJ6R05SYzlyS1hLXzJHbXB3eDVJSHdpX28yVVpkSWlGOXp6d1ZTeVdTajFjWjRha1RuS2RQbFR2MC0zaXVGUdIB0AFBVV95cUxNTEsyNFNvWHk4SU15ZXFadVA5bGhjTkZINWJSb0dKbnY2QmYtQldRU3RxWEdmcGdSbnYzRkJzb1c0cWNISlowdTV0clNQNVEySFhwc2N4UGZxUEVObFhFMGhOMVpMTjZNTlZOX2NrR2lvRExnc3FyOG1uZFYyYlpac2pydm4xS0QtaWtlcmxYREFkazNBc3hUekgzYTF2YVI3bnhrOUxGaGZtLWJDeEJSLXFFZ0JKTmZRYjNTZ3pxcnVRQjcyeUJfRXFNQVpwV1VS?oc=5",
+      "published": "Thu, 26 Nov 2026 07:48:21 GMT"
+    },
+    {
+      "title": "NSE overtakes Deutsche Boerse, London Stock Exchange to become third-largest stock exchange by market cap",
+      "source": "Moneycontrol.com",
+      "link": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxQNjJUYjRTVXNGblhpbDk5Uk5HdXNQTm0weEVwRGQ3bjlTblgtQWJVUW5YWU1YbDM2MHBIaWxqUkpFbTdKYlZoZFN0QmdfaU1Wb3FPSVNDV21LQ2s0eVd3aUNnNWFfcWxTT3hQV1hGdWhUSHlVbmoxbDZhX2w0QzA1X3dRblJ3bDhNckV0eTd2bW9lLU5iRlhFOXlhNUZSUFppZ2Z5VVpST0pVbmVmemZzbGNzdDZvZDF2ckVVU1NvRmhSOXN5bHdxNG9xN3Z6Q19pbTN5QjItdkJOMDdEck83UTA4ai1iOHN2WlpudVFscDBPcndGTG84RGxicVdtd9IBgwJBVV95cUxPTzNMUFBFd29kUHNLZjNNQnctbmRLOWsyNS1mM2lKRVlyNF84RERUQkFoNEZJcWFGYXlRbjB6OFJXUnlYdDFCc21VUUtYbUVxQzlPanJydlNnTGJ4UWRkVkpKWmZ0aGE4dF9GYjVMQ0swRWtfbTNkdEhYVkMyZDIxbGtNdXU2dGs1U1RCOUJmQjVOdGNvSTRLUkhTYnhZd2pZYzFTSnFGSlFaSFQzQnJfbkEwclBRNlRXTWNMMkU0azYzeXVEd1BHOC1lUUhMMzZ6aTRXbFY0Yl8zUUlybTM0VU5lQi0wZWc5RXRTR0RfTDZTRlc3QjFydlFzR2lJTDNQejl3?oc=5",
+      "published": "Thu, 26 Nov 2026 05:37:55 GMT"
+    },
+    {
+      "title": "NSE Shares Hit Record High, Market Valuation Reaches Rs 5.88 Lakh Crore",
+      "source": "Rediff.com",
+      "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxONTZkVmZJdDR3UHQ3RFgwRlZ0c0tZdlNRdXFWb1RVYk1heDFJYnBjNkhiTExaeVRNQ245ZHhqcW5ONTNVQ2VYU3dsOEdOa2Y2Zk96d2RzazRDQ3hHdmlTQnVSb1h3SlhuZnVvZWlNVjdDMVlLLU9ZOFBJRXFfTHExdkVfQWNONFRJQ2VuNlVsRFkzLUZRMFdlZUMzaVBFOTNvak5JNXFMU1o3NmNyaWxrcHlwVkUzZ19WTkJDTWdrRmlxTEFuTndoWVJCLUdFdGkwSWlr?oc=5",
+      "published": "Thu, 26 Nov 2026 07:20:21 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='stock market', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "fallback",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "fallback",
+      "detail": "overall=positive"
+    }
+  ],
+  "latency_ms": 21362,
+  "cached": false
+}

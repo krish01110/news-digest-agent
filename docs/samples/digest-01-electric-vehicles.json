@@ -1,0 +1,114 @@
+{
+  "topic": "electric vehicles",
+  "message": "ok",
+  "mode": "agent",
+  "overall_sentiment": "positive",
+  "digest": [
+    {
+      "bullet": "Electric vehicles have reached a record 31% share of global passenger vehicle sales, according to a recent report.",
+      "sentiment": "positive",
+      "phrase": "record 31% share"
+    },
+    {
+      "bullet": "Chinese EV firm predicts that robots could be doing household chores in just 1-2 years.",
+      "sentiment": "neutral",
+      "phrase": "1-2 years"
+    },
+    {
+      "bullet": "Suzuki is set to launch its Ignis EV in Europe by summer 2027.",
+      "sentiment": "neutral",
+      "phrase": "set to launch"
+    },
+    {
+      "bullet": "Royal Enfield has signed a ₹1,000 crore MoU with the Tamil Nadu government to expand its EV business.",
+      "sentiment": "positive",
+      "phrase": "expand its EV business"
+    },
+    {
+      "bullet": "India is witnessing a surge in electric vehicle adoption, with several companies, including Hindustan Zinc and IIT Madras, working on EV prototypes.",
+      "sentiment": "positive",
+      "phrase": "surge in electric vehicle adoption"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Robots could be doing household chores in just 1-2 years, Chinese EV firm says",
+      "source": "CNBC",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOc1BINks3MVZUQ1BqeGk5azVmcm9QaFpCY001LVlOVVpvRW1SdG9xNlBENG5hLXFRamhpS0o0anNBZWU5ZzJaR2k5b0JFc2FRQ3djY3A2LTlaOW5sSFhWdGEzdHRyQzg0S2h2aVJMNWlzZE40UUp4RV9yTzN0RmdoaFpQVnJBRHZDOVNLadIBkgFBVV95cUxObzFMRk80QVkxUUIxdDFGSXdab01lX2xZTjhab0pRUXpzbTA3XzNJQXhYVjdJZVhIQU01a3lJNjdVeFcwTko1MC1Cak43aEtZakI3bVpOVjB5Q2JqTXVQRGo4NmtYX3QzVGNDczJHT09lRC16R0dOTTNUUDRWUGl2LVhZeHNtVHppemJlNjJuWVd6UQ?oc=5",
+      "published": "Thu, 26 Nov 2026 07:30:11 GMT"
+    },
+    {
+      "title": "EVs reach record 31% share of global passenger vehicle sales",
+      "source": "Team-BHP",
+      "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOVkZ5cWprdHhjdHZVMVFZbHdmVHc1U04weG81UGVDcmtSSlVSaHhxaGRuMXozdi1UVE03YTdrNnZZSEt3ZUU2MGw1ZnBWQmdxbGh4T00yRVFIaEJhYTUyUTZfLXdUdDVpdGRUdVpOekJNWG1OQ3ZZQUh5cG9IZ2FwSkk4UzFZdkVaZ3FVZGlVd9IBlAFBVV95cUxORF9BeW5ncEpUMVplSXFSN2ZWai1NSnhRVDc0VVdHZ09MSlRqRW5tZ3NnZnlUOW0zaUpETzN1MGdDVUJDM2tsam1JN1JGbkZ5MFpVdTBiWXMyQmpOX00wdXVjeDNMU0QwYTRESEd4VVAyVUN4ZkktelJwOGM0eUIybUVVR2JKdm9iYXdHeGFTWVF0ejF4?oc=5",
+      "published": "Thu, 26 Nov 2026 06:14:16 GMT"
+    },
+    {
+      "title": "Suzuki Ignis EV Breaks Cover, Europe Launch Set for Summer 2027",
+      "source": "Overdrive",
+      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNWjJFYy1vcVBCcnFjS2d0c09HTE9DQV9WTTRWTkJ6REFvNmVJMnBoZjh4dVRJTkNLN1dhWWpoSG9LT2QtdjNxU25mblY0dm1Wa1Jza2JRcF9vbjRMM1RSV0RsWTRYZW1CaEhpYU1Pa0FLSTBIUjlNZUxUWlN4aUt0NG1jTjVqOGtsc19uSEo1RklxYnZra3V6OHpnWFJ2NG1ubUlXaUNR0gGrAUFVX3lxTE52ODhaUndIM2RiQXBid0swaTlDWjQxS0VKV0hhYW1aZ1hsZjU1NnlKUWZWSXlWblN4SXpTRFlsYVExMlQ1M1lVRG5WRkw5MmZvX2lFTDYtYU40TnZEdHEyX2dlVk55YUQyM1lOaVdCV3lwU25sZWo0NTN2SUFJcFFMU1Q4X2w1b0UtME1KVDF2c3lIdWJpMVQzOWttcHlhUGUwVUs1NFBOa1VmZw?oc=5",
+      "published": "Thu, 26 Nov 2026 12:26:52 GMT"
+    },
+    {
+      "title": "Royal Enfield signs ₹1,000 crore MoU with Tamil Nadu government for EV expansion",
+      "source": "HT Auto",
+      "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPaUNpQmU4bWZOeUFfNVBuMGRzUzVkY05lN3cxVklJZDlTU1l4b0JQTExvTzN3cWpaLTZISTVDNkE4OFVPaXBIdW8xVTBSMDlpamJzU0tzd0toLV91di1BQjAtT2pYaHJnUGZIeVlIbnE2eUEya3h0LWJtdU10X0dIb1lITDVUdnVDemt3b0k1TG82dnBQZVZTN0JYNkN3UzVSUWVBQ1RUYS1ldjY4WjRMUjJZYXZLSFBiejFOVXRMS0d2LU9RN2pCaUJ3Zl90QXN3bEZBRV9VbGNPU1pManZNNlFEckE5MlNJQnlCUE9R0gHzAUFVX3lxTE5ieTlwMVczaVNzZW5SYXJ2dllJek1PZ0c4dVViZEJ0QkhiOWFtS0twSkNsdTJwOGRLbFFWQlVwS0ZmaHZzVW9ISDIzVzcxSEFaVEdSb2FHd1lFcldxZzM2OEdZQWlkQWtYWFdMU3lWY2ZJV191akdFNDh6bWc4NEJYOWhwNVpjakxFd0VIX1R0blJhRE5BN2tlenVld2lXb2thLU5LbjB1SVlxR2NpYTU0NzdrZG5MUGFGVU5ORzVhM01fMFMtZFFPSi1YSkFfU0p1SlhxOGI5YnhNOFpOQlNHb3hVd1h6WTVjU0ZlMFBoajNPRQ?oc=5",
+      "published": "Thu, 26 Nov 2026 03:15:36 GMT"
+    },
+    {
+      "title": "VinFast: Redefining Vietnams Place in the Global Automotive Industry",
+      "source": "TheWire.in",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOQXl1XzBLaWhkWDlFT01lMDczV1I5MFQ0MFQyV0ZOdG1nQ3ZtbUk2NUVfZnBhNzJtZ0h3aThobE9ONGtEYWtvcEJ4V29Sa3FGc3VuMDNZazdyemJ5cThtRXJ2UGNtdGJISkhBY3VORWtRQ3VIcWs2aE1fQ3BiRlpmbE43SktZWjRxRTdHVHpyeWpWWTNtU215X1oySmt1bkEyMWo1SUhjRUNZZ9IBrwFBVV95cUxOYzhvTjdVU2QxQ3ZpTG90Vm0zSm04ZjZBb1pjbGQ0UnRTTExqTWFEWFNuWlIxOGcwRWw5cWtyQl9pM2xaWWVtSlh6U001X2xGU1JvblMzV2hLcnNPRWFhUzFZbVJjakhVdHV2UUpPNXFEVWRKWS0wUmpuV1hNendOVmRkZEd5X3doRmRob0czdnZtUXNvTFlqOGthWVFtcDh6cnpGbnlXNEdfX3QyYk9n?oc=5",
+      "published": "Thu, 26 Nov 2026 10:00:43 GMT"
+    },
+    {
+      "title": "Ultraviolette breaks ground on ₹779 crore Hosur factory, targets 2.5 lakh units annually",
+      "source": "ET Auto",
+      "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNU1JCWW5MZVVxTFNCRDVGR1FBS3Jfc2phOFVDS25GcF9GeDUzYi1raXBXQ2pRNFdYUEwtcnlLT2tEcUhhZ0VpVjhjSjFGYkVRSFd4QkNLY2JZQUwwaEpfQ20tbmJiZHFkYXYtZGtqNXlIS3h3MmZ1RUxFeTZfQUZDbFVGYU4xR2RCdFlXTlprNjFabmp3YmI3M0tIcUNxQm5yTUJnejNlRi1YVmVIbWZydTVET3NSTklwX3FlMFpQdHo4SEdfeGtZZzhadlFEcEx4dDgxOElpUHFJMkhKOEV6VklncFpYamhEZDIwMNIB8gFBVV95cUxPU1ZZMTlTa3g5RlAtWlRjVkVNM1YwMFVqeVY2QWJJbXotZlpwMFIwLUZrSlR0ZExVV3J0MkJ4SklGV0xON2d3SDZRUXdGaGp1bzB1M0o5SDNxUUZxVldpZ3hhZnVFR3ppQ3oyaEhBXy1ISDJTZDRmUEI4TjktT1E4aW5oeWdRdG1DN0NsbUJtTkRRNHo0cDNJeXBlbUpmZjdWc1ZUbmlDVkRwdkdTTDBMckhJV2xTV3dabm9XbGtYU3JRSTBhLVlXMHFKM3c2c0ZJbXhYeGNEUmFtM2hnNzJQSWJaaHJSVW41MzlVSGRfX3EwUQ?oc=5",
+      "published": "Thu, 26 Nov 2026 17:04:59 GMT"
+    },
+    {
+      "title": "Why China’s electric cars are parking back and forth",
+      "source": "electrive.com",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOOGJabmJvZkozd2lCcTMta2JiS0JmdUd4cXZVSHJXNnpRdHlHbndQY3BicjRybFFlV1M2QUc3QVlia0pZZHNEblRzVzBtbW9yTllTbFZIVWhuRkpCZjZMWmxXNTRDZnJNYVNYSEMzRWFCY0d3YWRFdVVZS2gyM3l5UG1mV0VEZmRIWWY5djVuaV80ZnA3Wnc1dQ?oc=5",
+      "published": "Wed, 25 Nov 2026 15:48:11 GMT"
+    },
+    {
+      "title": "Can an EV win Indian Car of the Year 2027?",
+      "source": "ThePrint",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNbFJOXzlzMWhrdzlWNXdkVzJjeU1BODRaNjQ1N2o1Tms3V3AtZUczUDA4d1RpZEVBVVVCcndURHVUTXdFT2FwNjRiSFVBZW9QUm02T0Zpdkk1MWZwTEFPRnpGYXI4ZnBuUDFOa3c1bF9fdk5KRTMzY0J3VFp4QU9mSlo5UU04VjVfY1A1QWF2VWllUdIBlwFBVV95cUxNcVNVdHNQX29oc1djWF9tVE5hNEY2TVFyMFZBRHRTanRzZWRUNnQ3eXdrNzM3Zl9YUkJSTGRHcGJHbVZ3dVI4ekdoN0xWRGRBTkh6M0xBLV8zU2xITDZ1QU9mLWhZS284d1lxd0NOSFc0TGduLV9waFBTTk94ZEdUaWVMNGEtaHo3ZFB0ZFhXZUJacVRnVEFr?oc=5",
+      "published": "Wed, 25 Nov 2026 08:14:54 GMT"
+    },
+    {
+      "title": "Commercial EVs could power Exponent Energy's $500 mn revenue prospect",
+      "source": "Business Standard",
+      "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOUE5RYzNhVi1yX2JLak1FSVYzc1FkdUJLOXRmUjQ3aDdURnY0YXBiVmNTNmMxS2dVQmNaYndYdW1PMUxVRjV2SmU2aEhaUGJPeVVrdGFfVFZGTlJ0cXM5X3M3ZXdXZEYyM1RkWjBoSEgwYW51VUI3OVRjTXZCc21PSUFBejVPT09IeXZRMFJGY0xaWmZ2SG95ZXBac2JtX2J5clhRaC1QN1BTc21WWGV3blJYZm9iY011dlY1dFJ5STBUMldVcmFLUzluRGkwUWVfSHNF0gHYAUFVX3lxTE5WSVdKVjRyMHdJSHFDU183NHd5QWNZdW02ZVg1LVpzc1lNc1JINEJaLWluRjJLS0ppM3Vzb3YtUGwwRkJXSGhvdTVqWG84bjdDR3V4VzNKUEJsZncyWUpqbXp3QmpPc2FRb2lnMzd3U3BWckJCeWNfa2UybURiRDBNRWQ1TTMxZmRkMWFYcEFsLU1IWGJVVDRaTVdYX0lYc01MS0twZExJU3h5d29CeUxGR2tsZnQyYmdOSHk1WGd6aWh6Rm1DQ3dvcGYzMjlnbGhwQ0JMblpyeQ?oc=5",
+      "published": "Thu, 26 Nov 2026 15:23:15 GMT"
+    },
+    {
+      "title": "Hindustan Zinc, IIT Madras Unveil EV Prototype With Zinc-Air Battery",
+      "source": "Rediff.com",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNWk52WWs3Y2VKZEh6UHFNYVk1OXpzRDk2QWc4RzB5cWJ2U1g5S2Z0bWpLak1lemhRQ1Y5ZEkxMkthQjAwNVVwelloci1fLTU1TDJYT1p6d2MtckZkVldnb09lUDFyS2Zhckx6d0tqVXJHUGxjYVp1TGUyZExLRDBFTWFBU2hzcU1teEVWNzdXRXRSZkxiYURHcl9FejVta0MxSkRLaTlvM1BDY0dPWTM5U1p4TGI2eTI0Y1dTdG1R0gHAAUFVX3lxTE9PR0FWcFhCUDhBeG5WblpiZGp0VGppam80QzMwNWJGTDFla1p1c1ZoZEM2UWhNZXl2UXZkWVlDcXBsR0Ntend6VF9xanBRamwydkR5NXlvVWdZZU45ZXVQeHVtc2JxM0JaWDAwcVlLVlVCekZTamtVemotYVNjUjN2YkdjMEZkREhLcnlwSEJYU29QWm9DdVdrWVJHYnJEVk5XWXlVeEFqYjdOR2ZLR3k2VWE3eGdnQy1QRFVvdjMwOA?oc=5",
+      "published": "Thu, 26 Nov 2026 10:49:09 GMT"
+    }
+  ],
+  "steps": [
+    {
+      "tool": "fetch_news",
+      "called_by": "agent",
+      "detail": "topic='electric vehicles', 10 headlines"
+    },
+    {
+      "tool": "summarize_headlines",
+      "called_by": "agent",
+      "detail": "5 bullets"
+    },
+    {
+      "tool": "tag_sentiment",
+      "called_by": "agent",
+      "detail": "overall=positive"
+    }
+  ],
+  "latency_ms": 36419,
+  "cached": false
+}
