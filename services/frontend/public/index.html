@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>News Digest Agent</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <div>
+        <h1>News Digest</h1>
+        <p class="tagline">Live headlines, summarised and read for sentiment by an AI agent running on this laptop.</p>
+      </div>
+      <div class="health" id="health" aria-live="polite">
+        <span class="health-title">System</span>
+        <ul class="health-list" id="health-list"></ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form class="search" id="search-form" autocomplete="off">
+      <label for="topic" class="search-label">Topic</label>
+      <div class="search-row">
+        <input id="topic" name="topic" type="text" minlength="2" maxlength="100"
+               placeholder="e.g. electric vehicles" required>
+        <button type="submit" id="submit">Get digest</button>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <span>Try:</span>
+        <button type="button" class="chip">electric vehicles</button>
+        <button type="button" class="chip">ISRO</button>
+        <button type="button" class="chip">climate change</button>
+        <button type="button" class="chip">stock market</button>
+        <button type="button" class="chip">cybersecurity</button>
+      </div>
+    </form>
+
+    <section class="panel working" id="working" hidden>
+      <div class="working-head">
+        <span class="spinner" aria-hidden="true"></span>
+        <p><strong>The agent is working on “<span id="working-topic"></span>”</strong></p>
+        <p class="muted" id="elapsed">0 s</p>
+      </div>
+      <ol class="pipeline">
+        <li><code>fetch_news</code> <span class="muted">news-service reads live RSS feeds</span></li>
+        <li><code>summarize_headlines</code> <span class="muted">summarizer-service writes 5 bullets</span></li>
+        <li><code>tag_sentiment</code> <span class="muted">sentiment-service labels each bullet</span></li>
+      </ol>
+      <p class="muted small">A new topic usually takes 20–40 seconds. A topic asked in the last 5 minutes comes back from the cache instantly.</p>
+    </section>
+
+    <section class="panel notice" id="notice" hidden></section>
+
+    <section id="result" hidden>
+      <div class="result-head">
+        <h2 id="result-topic"></h2>
+        <dl class="meta" id="result-meta"></dl>
+      </div>
+
+      <div class="balance" id="balance"></div>
+
+      <ol class="digest" id="digest"></ol>
+
+      <div class="columns">
+        <section class="panel">
+          <h3>How the agent worked</h3>
+          <ol class="steps" id="steps"></ol>
+        </section>
+        <section class="panel">
+          <h3>Source headlines <span class="muted" id="headline-count"></span></h3>
+          <ol class="headlines" id="headlines"></ol>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Browser → <b>frontend</b> → <b>gateway</b> → <b>agent-service</b> → <b>news-service</b> · <b>summarizer-service</b> · <b>sentiment-service</b>, with Llama-3.2-3B running in Ollama.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

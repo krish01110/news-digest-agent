@@ -23,6 +23,17 @@ x-host-gateway: &host-gateway
   - "host.docker.internal:host-gateway"
 
 services:
+  frontend:
+    build: ./services/frontend
+    ports: ["8105:80"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      gateway: { condition: service_healthy }
+
   gateway:
     build: ./services/gateway
     ports: ["8100:8000"]

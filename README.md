@@ -19,7 +19,9 @@ The work is split **equally**: each member leads 8 of the DoD marks and shares D
 
 ```mermaid
 flowchart LR
-    C[Client / Postman] -->|POST /api/digest| G[gateway :8100<br/>routing · cache · health]
+    B[Browser] --> F[frontend :8105<br/>web page · nginx]
+    F -->|/api/*| G
+    C[Postman] -->|POST /api/digest| G[gateway :8100<br/>routing · cache · health]
     G --> A[agent-service :8101<br/>LangGraph ReAct agent]
     A -->|tool: fetch_news| N[news-service :8102<br/>RSS fetch + clean]
     A -->|tool: summarize_headlines| S[summarizer-service :8103<br/>5-bullet digest]
@@ -32,13 +34,14 @@ flowchart LR
 
 | Service | Port | Responsibility | Key endpoint |
 |---|---|---|---|
+| `frontend` | 8105 | Web page for the demo (nginx); forwards `/api/*` to the gateway | `GET /` |
 | `gateway` | 8100 | Single entry point, response caching, aggregated health | `POST /api/digest`, `GET /api/health` |
 | `agent-service` | 8101 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
 | `news-service` | 8102 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
 | `summarizer-service` | 8103 | SLM turns headlines into a 5-bullet digest (grounded, no invented facts) | `POST /summarize` |
 | `sentiment-service` | 8104 | SLM tags each bullet's sentiment with a supporting phrase | `POST /sentiment` |
 
-Every service is independent: its own code, `requirements.txt`, `Dockerfile` and `/health` endpoint.
+Every service is independent: its own code, dependencies, `Dockerfile` and health endpoint.
 They communicate only over REST.
 
 ### How the agent works
@@ -67,7 +70,8 @@ copy .env.example .env
 docker compose up --build
 ```
 
-Then open http://localhost:8100/docs.
+Then open **http://localhost:8105** for the web page, or http://localhost:8100/docs for the API.
+The web page needs Docker Compose (nginx serves it and forwards `/api/*` to the gateway).
 
 ### Option B: run locally without Docker
 
@@ -299,9 +303,11 @@ the other member's services work.
 
 ## Demo script (5 minutes)
 
-1. **Architecture (1 min, Krish):** walk through the diagram and the 5 services.
-2. **Startup (30 s, Ronit):** run `docker compose up`, then open `GET /api/health` to show every service is up.
-3. **Three live queries (2.5 min, Krish):** in Postman, run topics such as *electric vehicles*, *ISRO*
-   and *stock market*. Point out the `steps` field (the agent calling each tool) and the sentiment
-   phrases. Repeat one query to show `cached: true` and the lower latency.
-4. **Failure case (1 min, Ronit):** send a nonsense topic and show the graceful fallback message.
+1. **Architecture (1 min, Krish):** walk through the diagram and the services.
+2. **Startup (30 s, Ronit):** run `docker compose up`, then open http://localhost:8105. The System
+   dots in the top-right corner show every service and Ollama are up.
+3. **Live queries on the web page (2.5 min, Krish):** click *electric vehicles* or *climate change*.
+   Point out the highlighted phrases, the sentiment bar and "How the agent worked" (each tool chosen
+   by the agent). Click the same topic again to show "0 ms (from cache)".
+4. **Failure case and tests (1 min, Ronit):** type a nonsense topic to show the graceful message, then
+   show the Postman collection run (48/48 assertions passed).
