@@ -3,8 +3,14 @@
 
 Give it a topic and it fetches live headlines, writes a 5-bullet digest, and tags each bullet
 **positive / neutral / negative** with a supporting phrase. A small language model (Llama-3.2-3B
-via Ollama) runs locally, so there's no API key and no cost. An **agent** (LangGraph ReAct loop)
+via Ollama) runs locally by default, so there's no API key and no cost. An **agent** (LangGraph ReAct loop)
 decides which microservice to call at each step.
+
+The digest is built with **RAG (retrieval-augmented generation)**: articles are chunked, embedded and
+stored in a **Qdrant vector database**, the most relevant passages are retrieved, and every bullet
+carries a **citation** back to its source article. You can also **ask follow-up questions** about the
+indexed news. The LLM is swappable (local Ollama, any OpenAI-compatible server such as vLLM, or Anthropic),
+and the stateless services scale horizontally behind a shared **Redis** cache.
 
 | Team member | Role |
 |---|---|
@@ -23,35 +29,74 @@ flowchart LR
     F -->|/api/*| G
     C[Postman] -->|POST /api/digest| G[gateway :8100<br/>routing · cache · health]
     G --> A[agent-service :8101<br/>LangGraph ReAct agent]
+    G --> K[(Redis<br/>shared cache + rate limit)]
+    G -->|POST /api/ask| RG
     A -->|tool: fetch_news| N[news-service :8102<br/>RSS fetch + clean]
-    A -->|tool: summarize_headlines| S[summarizer-service :8103<br/>5-bullet digest]
+    A -->|tool: retrieve_context| RG[rag-service :8106<br/>chunk · embed · retrieve · answer]
+    A -->|tool: summarize_headlines| S[summarizer-service :8103<br/>cited 5-bullet digest]
     A -->|tool: tag_sentiment| T[sentiment-service :8104<br/>label + phrase]
-    N --> R[(Google News RSS)]
-    A -.-> O[(Ollama · llama3.2:3b)]
+    RG --> N
+    RG --> Q[(Qdrant<br/>vector database)]
+    N --> R[(Google News / Bing RSS)]
+    A -.-> O[(LLM · Ollama by default<br/>or OpenAI-compatible / Anthropic)]
     S -.-> O
     T -.-> O
+    RG -.-> O
 ```
 
 | Service | Port | Responsibility | Key endpoint |
 |---|---|---|---|
 | `frontend` | 8105 | Web page for the demo (nginx); forwards `/api/*` to the gateway | `GET /` |
-| `gateway` | 8100 | Single entry point, response caching, aggregated health | `POST /api/digest`, `GET /api/health` |
+| `gateway` | 8100 | Single entry point, Redis caching, per-IP rate limiting, aggregated health | `POST /api/digest`, `POST /api/ask`, `GET /api/health` |
 | `agent-service` | 8101 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
 | `news-service` | 8102 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
-| `summarizer-service` | 8103 | SLM turns headlines into a 5-bullet digest (grounded, no invented facts) | `POST /summarize` |
+| `rag-service` | 8106 | Indexes articles in Qdrant (extract, chunk, embed), retrieves passages, answers questions with citations | `POST /ingest`, `/search`, `/ask` |
+| `summarizer-service` | 8103 | SLM turns the retrieved passages into a 5-bullet digest with citations (no invented facts) | `POST /summarize` |
 | `sentiment-service` | 8104 | SLM tags each bullet's sentiment with a supporting phrase | `POST /sentiment` |
+| `qdrant` | 6333 | Vector database (stores article chunks and their embeddings on a Docker volume) | |
+| `redis` | – | Shared response cache and rate-limit counters, so gateway replicas agree | |
 
 Every service is independent: its own code, dependencies, `Dockerfile` and health endpoint.
 They communicate only over REST.
 
 ### How the agent works
 
-The agent gets three tools, each a thin HTTP client for one microservice. Its system prompt tells
-it the order (fetch → summarize → tag), but the model itself picks and calls each tool. The tools
+The agent gets four tools, each a thin HTTP client for one microservice. Its system prompt tells
+it the order (fetch → retrieve → summarize → tag), but the model itself picks and calls each tool. The tools
 share per-request state, so the small model only decides *which* tool to call next and never has to
 copy long text between calls. If the model skips a step, a **deterministic fallback** completes it.
 The response's `steps` and `mode` fields show which steps the agent chose and which the fallback
 ran, so the reasoning is visible in the demo.
+
+### The RAG pipeline
+
+```
+RSS headlines ──► resolve link ──► download article ──► extract main text ──► chunk ──► embed ──► Qdrant
+                                                                                                   │
+topic query ──► embed query ──► similarity search (filtered by topic, max 2 chunks per article) ◄──┘
+                                          │
+                                          ▼
+              summarizer: "use ONLY these numbered passages, cite [n]"  ──► bullets + citations
+              /ask:       "answer ONLY from these passages, cite [n]"   ──► answer + citations
+```
+
+- **Ingestion** (`rag-service`): Google News links are decoded to the publisher URL, and the article is
+  downloaded and reduced to its main text (trafilatura). Private and loopback addresses are blocked,
+  including after redirects. Many publishers block bots, so every chunk is labelled `full_text` or
+  `snippet` (headline plus the feed's description) and the UI shows which one it was.
+- **Chunking:** sentence-aligned chunks of up to 700 characters with 120 characters of overlap.
+- **Embeddings:** `nomic-embed-text` through Ollama by default; the provider is configurable.
+- **Idempotent:** a chunk's id is a hash of topic, link and position, so re-ingesting a topic stores
+  nothing twice, and a topic that was already indexed is not downloaded again.
+- **Retrieval:** cosine similarity in Qdrant, filtered to the topic, at most two chunks per article so
+  the context covers several sources.
+- **Citations:** the model is asked to mark each bullet with `[n]`. Markers are validated against the
+  retrieved passages. When the model omits them or invents a number, the bullet is attributed to the
+  passage that shares the most words with it, and a bullet that matches nothing gets no citation.
+- **Graceful degradation:** if `rag-service` or Qdrant is down, the agent logs it and writes the digest
+  from headlines only (`grounded: false`), so the product still works.
+- **Question answering:** `POST /api/ask` retrieves passages and answers with `[n]` citations. If the
+  passages don't contain the answer, the model is told to say so rather than guess.
 
 ---
 
@@ -61,6 +106,7 @@ ran, so the reasoning is visible in the demo.
 
 ```powershell
 ollama pull llama3.2:3b
+ollama pull nomic-embed-text
 ```
 
 ### Option A: Docker Compose (recommended for the demo)
@@ -105,8 +151,11 @@ python scripts/smoke_test.py "electric vehicles"
 ### Automated tests
 
 Unit tests cover news cleaning and de-duplication, the RSS backup feed, sentiment parsing,
-gateway caching and error handling. They use a fake SLM, so they need neither Ollama nor
-internet access:
+gateway caching, rate limiting and error handling, the RAG pipeline (chunking, idempotent ingestion,
+retrieval, citations, question answering, the URL safety guard), citation attribution in the
+summarizer, the swappable-LLM factory, and the agent's tool order, its fallback and its RAG outage
+handling. They use a fake SLM, an in-memory Qdrant and hashed embeddings, so they need neither
+Ollama nor internet access:
 
 ```bash
 .venv/bin/python -m pytest tests/unit -q
@@ -139,17 +188,38 @@ Response (shortened):
   "message": "ok",
   "mode": "agent",
   "overall_sentiment": "positive",
+  "grounded": true,
   "digest": [
-    { "bullet": "...", "sentiment": "positive", "phrase": "..." }
+    { "bullet": "...", "sentiment": "positive", "phrase": "...",
+      "citations": [ { "n": 2, "title": "...", "source": "...", "link": "..." } ] }
   ],
+  "passages": [ { "n": 1, "title": "...", "source": "...", "link": "...",
+                  "content_type": "full_text", "score": 0.71, "text": "..." } ],
   "headlines": [ { "title": "...", "source": "...", "link": "..." } ],
   "steps": [
     { "tool": "fetch_news", "called_by": "agent", "detail": "topic='electric vehicles', 10 headlines" },
-    { "tool": "summarize_headlines", "called_by": "agent", "detail": "5 bullets" },
+    { "tool": "retrieve_context", "called_by": "agent", "detail": "6 passages (4 from full article text), 31 new chunks indexed" },
+    { "tool": "summarize_headlines", "called_by": "agent", "detail": "5 bullets, 5 cited to retrieved passages" },
     { "tool": "tag_sentiment", "called_by": "agent", "detail": "overall=positive" }
   ],
   "latency_ms": 8421,
   "cached": false
+}
+```
+
+`POST http://localhost:8100/api/ask` answers a question from the indexed news (the topic is indexed on
+the first question, or when a digest was built for it):
+
+```json
+{ "question": "What is holding back EV adoption?", "topic": "electric vehicles" }
+```
+
+```json
+{
+  "answer": "Resale value, battery replacement costs and charging infrastructure [1][3].",
+  "citations": [ { "n": 1, "title": "...", "source": "...", "link": "..." } ],
+  "passages": [ { "n": 1, "text": "...", "score": 0.74, "content_type": "full_text" } ],
+  "latency_ms": 4210, "cached": false
 }
 ```
 
@@ -164,14 +234,16 @@ Response (shortened):
 | Ollama stopped | `503` | `SLM unavailable: [Errno 61] Connection refused (from /summarize)` |
 | agent-service down | `503` | `agent-service is unreachable` |
 | Every RSS feed down (news-service) | `502` | `RSS feed unavailable: ...` |
+| More than `RATE_LIMIT_PER_MINUTE` requests from one IP | `429` | `Rate limit exceeded ...` (with `Retry-After`) |
+| Qdrant or embedding model down during `/api/ask` | `503` | `SLM or vector store unavailable: ...` (digests still work, from headlines only) |
 
-`GET http://localhost:8100/api/health` reports each service and Ollama as `up`, `down` or
-`error <code>`, with `status: "ok"` only when all of them are up:
+`GET http://localhost:8100/api/health` reports each service, Redis and (when it is the provider) Ollama
+as `up`, `down` or `error <code>`, with `status: "ok"` only when all of them are up:
 
 ```json
-{ "status": "degraded", "gateway": "up",
+{ "status": "degraded", "gateway": "up", "llm_provider": "ollama", "cache": "redis",
   "services": { "agent-service": "up", "news-service": "up", "summarizer-service": "up",
-                "sentiment-service": "up", "ollama": "down" } }
+                "sentiment-service": "up", "rag-service": "up", "ollama": "down", "redis": "up" } }
 ```
 
 The Postman collection is in [`postman/news-digest.postman_collection.json`](postman/news-digest.postman_collection.json).
@@ -264,8 +336,68 @@ remaining two steps. The user still gets a full digest, and `mode` and `steps` s
 
 ### Postman run (DoD 4)
 
-The full collection passes: **12 requests, 48 assertions, 0 failures** (newman, 26 Nov 2026).
+The original collection passed **12 requests, 48 assertions, 0 failures** (newman, 26 Nov 2026), before RAG was added.
 Full report: [`docs/samples/postman-newman-run.txt`](docs/samples/postman-newman-run.txt).
+
+The collection has since been extended to 15 requests for the RAG flow (four agent tools, grounded and
+cited digests, retrieved passages as evidence, `rag-service` search, `POST /api/ask`, and validation
+of a too-short question). Every new assertion was checked against the live stack, but the full
+collection has **not been re-run end to end in Postman or newman since the change**, so its pass count
+should be refreshed before it is quoted.
+
+---
+
+## Scaling and configuration
+
+**Swap the LLM** without touching code. Everything that calls a model goes through one factory
+(`llm.py`), selected by environment variables in `.env`:
+
+| `LLM_PROVIDER` | Talks to | Extra settings |
+|---|---|---|
+| `ollama` (default) | Ollama on the host (local GPU) | `OLLAMA_BASE_URL`, `MODEL_NAME` |
+| `openai` | any OpenAI-compatible server: OpenAI, **vLLM**, Groq, Together, LM Studio | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `MODEL_NAME`, `LLM_EXTRAS=langchain-openai` |
+| `anthropic` | Claude via the Anthropic API | `ANTHROPIC_API_KEY`, `MODEL_NAME`, `LLM_EXTRAS=langchain-anthropic` |
+
+The embedding model is selected the same way (`EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`). A local 3B model
+on one laptop is the zero-cost default; pointing `LLM_PROVIDER=openai` at a vLLM server on a GPU box
+removes that bottleneck.
+
+**Scale out** the stateless services. `docker-compose.scale.yml` removes their fixed host ports so
+replicas can coexist; Docker DNS spreads requests across them (nginx re-resolves the gateway address),
+and Redis keeps the digest cache and rate-limit counters consistent across gateway replicas:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --build `
+  --scale gateway=2 --scale agent-service=3 --scale summarizer-service=2 --scale sentiment-service=2
+```
+
+Use the web page (http://localhost:8105) in this mode; the gateway is no longer published on 8100.
+
+What makes this safe to scale:
+
+- No service keeps request state in memory: digests, answers and rate limits live in Redis, and indexed
+  articles live in Qdrant (a Docker volume that survives restarts).
+- Ingestion is idempotent, so two replicas indexing the same topic cannot create duplicates.
+- Redis or Qdrant being down degrades the feature (per-process cache, headlines-only digests) instead of
+  failing requests.
+- The LLM is the real bottleneck (20–50 s per new digest on one 3B model). More replicas help only when
+  the model server behind them can serve parallel requests, which is what the OpenAI-compatible
+  option is for.
+
+### Measured results (21 Dec 2026, Llama-3.2-3B on an RTX 4060 laptop)
+
+| What | Result |
+|---|---|
+| RAG digests, 5 topics, uncached | 5/5 ran fully in `agent` mode, 5/5 grounded, every bullet cited; 27–47 s each |
+| Ingestion, `electric vehicles` | 10 headlines → 7 full articles + 3 snippets → 38 chunks in 8.9 s; a second ingest stored 0 new chunks |
+| 4 concurrent digests over 2 gateways, 3 agents, 2 summarizers, 2 sentiment services | all `200`, all grounded and cited, spread across the replicas; 157 s wall time, about the same as running them one after another, because one local Ollama serves one request at a time |
+| Real embeddings (`nomic-embed-text`) | retrieved passages score about 0.69–0.71 similarity (the built-in hash stand-in gave about 0.1); `electric vehicles` ran in `agent` mode, 5/5 bullets cited, 56 s cold; "Which bank reported a cybersecurity incident?" is answered with the bank named and cited |
+| Rate limit | 70 requests in a minute → the first 60 succeed, the rest get `429` with `Retry-After` |
+| No embedding model pulled | digest still completes from headlines (`grounded: false`) and the step says why |
+| Unit tests | 72 pass (no Ollama, internet or Docker needed) |
+
+The concurrency row is the honest limit of a single laptop GPU: the architecture scales out, but
+throughput only grows when the model server does too (a vLLM or hosted endpoint via `LLM_PROVIDER=openai`).
 
 ---
 

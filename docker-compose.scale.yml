@@ -1,0 +1,17 @@
+# Horizontal-scaling override. The stateless services drop their fixed host ports so several
+# replicas can run side by side; Docker DNS spreads traffic across them and Redis is the
+# shared cache / rate-limit store.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --build \
+#       --scale gateway=2 --scale agent-service=3 --scale summarizer-service=2 --scale sentiment-service=2
+#
+# Open http://localhost:8105 (the frontend) - the gateway is no longer published on 8100.
+services:
+  gateway:
+    ports: !reset []
+  agent-service:
+    ports: !reset []
+  summarizer-service:
+    ports: !reset []
+  sentiment-service:
+    ports: !reset []

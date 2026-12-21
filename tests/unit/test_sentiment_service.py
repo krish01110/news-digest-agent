@@ -61,7 +61,7 @@ def test_sentiment_endpoint_labels_every_text(sentiment, monkeypatch):
             '{"sentiment": "angry", "phrase": "made up words"}',
         ]
     )
-    monkeypatch.setattr(sentiment, "ChatOllama", fake)
+    monkeypatch.setattr(sentiment, "get_chat_model", fake)
     texts = [
         "EVs reach record 31% share of global sales",
         "Automaker announces recall of 10,000 scooters",
@@ -76,7 +76,7 @@ def test_sentiment_endpoint_labels_every_text(sentiment, monkeypatch):
 
 
 def test_sentiment_endpoint_returns_503_when_slm_is_down(sentiment, monkeypatch):
-    monkeypatch.setattr(sentiment, "ChatOllama", FakeLLM([ConnectionError("Ollama not running")]))
+    monkeypatch.setattr(sentiment, "get_chat_model", FakeLLM([ConnectionError("Ollama not running")]))
     r = TestClient(sentiment.app).post("/sentiment", json={"texts": ["anything"]})
     assert r.status_code == 503
     assert r.json()["detail"].startswith("SLM unavailable")
