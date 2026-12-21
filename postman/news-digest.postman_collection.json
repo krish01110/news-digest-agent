@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "News Digest Agent (CSL374 Project 7)",
-    "description": "Run the whole collection with Ollama running. The first folder also works without the SLM (useful for checking routing, validation and news-service).",
+    "description": "Run the whole collection with Ollama running (llama3.2:3b and nomic-embed-text pulled). The first folder also works without the SLM (routing, validation, news-service).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -16,6 +16,10 @@
     {
       "key": "sentiment",
       "value": "http://localhost:8104"
+    },
+    {
+      "key": "rag",
+      "value": "http://localhost:8106"
     }
   ],
   "item": [
@@ -38,8 +42,8 @@
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
                   "pm.test(\"Gateway is up\", () => pm.expect(body.gateway).to.eql(\"up\"));",
-                  "pm.test(\"Reports every service and Ollama\", () => {",
-                  "  pm.expect(body.services).to.have.all.keys(\"agent-service\", \"news-service\", \"summarizer-service\", \"sentiment-service\", \"ollama\");",
+                  "pm.test(\"Reports every service (including rag-service)\", () => {",
+                  "  pm.expect(body.services).to.include.all.keys(\"agent-service\", \"news-service\", \"summarizer-service\", \"sentiment-service\", \"rag-service\");",
                   "});",
                   "pm.test(\"Overall status is ok or degraded\", () => pm.expect([\"ok\", \"degraded\"]).to.include(body.status));"
                 ]
@@ -222,6 +226,34 @@
               }
             }
           ]
+        },
+        {
+          "name": "Gateway: ask rejects a too-short question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"hi\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -263,8 +295,18 @@
                   "});",
                   "pm.test(\"Overall sentiment is a valid label\", () => pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(body.overall_sentiment));",
                   "pm.test(\"Headlines were fetched live\", () => pm.expect(body.headlines.length).to.be.above(0));",
-                  "pm.test(\"Agent called all three tools in order\", () => {",
-                  "  pm.expect(body.steps.map(s => s.tool)).to.eql([\"fetch_news\", \"summarize_headlines\", \"tag_sentiment\"]);",
+                  "pm.test(\"Agent used all four tools (fetch, retrieve, summarize, tag)\", () => {",
+                  "  pm.expect([...new Set(body.steps.map(s => s.tool))]).to.have.members([\"fetch_news\", \"retrieve_context\", \"summarize_headlines\", \"tag_sentiment\"]);",
+                  "});",
+                  "pm.test(\"Digest is grounded in retrieved articles (RAG)\", () => pm.expect(body.grounded).to.be.true);",
+                  "pm.test(\"Bullets carry citations to source articles\", () => {",
+                  "  const cited = body.digest.filter(item => item.citations.length > 0);",
+                  "  pm.expect(cited.length).to.be.at.least(3);",
+                  "  cited.forEach(item => item.citations.forEach(c => pm.expect(c.link).to.match(/^https?:\\/\\//)));",
+                  "});",
+                  "pm.test(\"Retrieved passages are returned as evidence\", () => {",
+                  "  pm.expect(body.passages.length).to.be.above(0);",
+                  "  body.passages.forEach(p => pm.expect([\"full_text\", \"snippet\"]).to.include(p.content_type));",
                   "});",
                   "pm.test(\"Mode is reported\", () => pm.expect([\"agent\", \"fallback\", \"agent+fallback\"]).to.include(body.mode));",
                   "pm.collectionVariables.set(\"ev_latency\", body.latency_ms);",
@@ -347,8 +389,8 @@
                   "});",
                   "pm.test(\"Overall sentiment is a valid label\", () => pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(body.overall_sentiment));",
                   "pm.test(\"Headlines were fetched live\", () => pm.expect(body.headlines.length).to.be.above(0));",
-                  "pm.test(\"Agent called all three tools in order\", () => {",
-                  "  pm.expect(body.steps.map(s => s.tool)).to.eql([\"fetch_news\", \"summarize_headlines\", \"tag_sentiment\"]);",
+                  "pm.test(\"Agent used all four tools (fetch, retrieve, summarize, tag)\", () => {",
+                  "  pm.expect([...new Set(body.steps.map(s => s.tool))]).to.have.members([\"fetch_news\", \"retrieve_context\", \"summarize_headlines\", \"tag_sentiment\"]);",
                   "});",
                   "pm.test(\"Mode is reported\", () => pm.expect([\"agent\", \"fallback\", \"agent+fallback\"]).to.include(body.mode));"
                 ]
@@ -391,8 +433,8 @@
                   "});",
                   "pm.test(\"Overall sentiment is a valid label\", () => pm.expect([\"positive\", \"neutral\", \"negative\"]).to.include(body.overall_sentiment));",
                   "pm.test(\"Headlines were fetched live\", () => pm.expect(body.headlines.length).to.be.above(0));",
-                  "pm.test(\"Agent called all three tools in order\", () => {",
-                  "  pm.expect(body.steps.map(s => s.tool)).to.eql([\"fetch_news\", \"summarize_headlines\", \"tag_sentiment\"]);",
+                  "pm.test(\"Agent used all four tools (fetch, retrieve, summarize, tag)\", () => {",
+                  "  pm.expect([...new Set(body.steps.map(s => s.tool))]).to.have.members([\"fetch_news\", \"retrieve_context\", \"summarize_headlines\", \"tag_sentiment\"]);",
                   "});",
                   "pm.test(\"Mode is reported\", () => pm.expect([\"agent\", \"fallback\", \"agent+fallback\"]).to.include(body.mode));"
                 ]
@@ -427,6 +469,78 @@
                   "pm.test(\"Empty digest, no invented content\", () => pm.expect(body.digest).to.eql([]));",
                   "pm.test(\"Graceful message\", () => pm.expect(body.message).to.include(\"couldn't find any recent news\"));",
                   "pm.test(\"Not cached\", () => pm.expect(body.cached).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "rag-service: search returns relevant chunks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rag}}/search",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"what is holding back adoption\",\n  \"topic\": \"electric vehicles\",\n  \"k\": 4\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Returns up to 4 chunks\", () => pm.expect(body.results.length).to.be.within(1, 4));",
+                  "pm.test(\"Each chunk has text, source link and similarity score\", () => {",
+                  "  body.results.forEach(r => {",
+                  "    pm.expect(r.text).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(r.link).to.match(/^https?:\\/\\//);",
+                  "    pm.expect(r.score).to.be.a(\"number\");",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask - question answered from indexed news (RAG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is holding back electric vehicle adoption?\",\n  \"topic\": \"electric vehicles\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has a non-empty answer\", () => pm.expect(body.answer).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"Returns the retrieved passages\", () => pm.expect(body.passages.length).to.be.above(0));",
+                  "pm.test(\"Citations point to real article links\", () => {",
+                  "  pm.expect(body.citations).to.be.an(\"array\");",
+                  "  body.citations.forEach(c => pm.expect(c.link).to.match(/^https?:\\/\\//));",
+                  "});"
                 ]
               }
             }

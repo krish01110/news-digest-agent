@@ -16,10 +16,28 @@ class DigestRequest(BaseModel):
     topic: str = Field(..., min_length=2, max_length=100)
 
 
+class Citation(BaseModel):
+    n: int
+    title: str | None = None
+    source: str | None = None
+    link: str | None = None
+
+
 class DigestItem(BaseModel):
     bullet: str
     sentiment: str
     phrase: str
+    citations: list[Citation] = []
+
+
+class PassageOut(BaseModel):
+    n: int
+    title: str | None = None
+    source: str | None = None
+    link: str | None = None
+    content_type: str | None = None
+    score: float | None = None
+    text: str
 
 
 class Headline(BaseModel):
@@ -27,6 +45,7 @@ class Headline(BaseModel):
     source: str | None = None
     link: str
     published: str | None = None
+    summary: str | None = None
 
 
 class Step(BaseModel):
@@ -41,6 +60,8 @@ class DigestResponse(BaseModel):
     mode: str
     overall_sentiment: str | None
     digest: list[DigestItem]
+    grounded: bool = False
+    passages: list[PassageOut] = []
     headlines: list[Headline]
     steps: list[Step]
 

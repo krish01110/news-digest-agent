@@ -17,6 +17,7 @@ class Headline(BaseModel):
     source: str | None = None
     link: str
     published: str | None = None
+    summary: str | None = None
 
 
 @app.get("/health")

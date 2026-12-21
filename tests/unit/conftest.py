@@ -38,3 +38,24 @@ def gateway():
     main = load_service("gateway")
     main._cache.clear()
     return main
+
+
+@pytest.fixture
+def summarizer():
+    return load_service("summarizer-service")
+
+
+@pytest.fixture
+def rag(monkeypatch):
+    """rag-service with an in-memory Qdrant and dependency-free hash embeddings."""
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "hash")
+    monkeypatch.setenv("QDRANT_URL", ":memory:")
+    main = load_service("rag-service")
+    main.pipeline._store = None
+    return main
+
+
+@pytest.fixture
+def agent_module():
+    load_service("agent-service")
+    return sys.modules["app.agent"]

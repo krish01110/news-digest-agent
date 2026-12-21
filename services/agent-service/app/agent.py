@@ -2,7 +2,8 @@
 
 Each tool is a thin HTTP client for one microservice:
     fetch_news          -> news-service
-    summarize_headlines -> summarizer-service
+    retrieve_context    -> rag-service (index the articles in the vector DB, retrieve the best passages)
+    summarize_headlines -> summarizer-service (grounded in the retrieved passages, with citations)
     tag_sentiment       -> sentiment-service
 
 Tools share a per-request `state` dict, so the small model never has to copy long
@@ -16,22 +17,24 @@ import os
 import httpx
 from langchain.agents import create_agent
 from langchain_core.tools import tool
-from langchain_ollama import ChatOllama
+
+from .llm import MODEL_NAME, get_chat_model
 
 log = logging.getLogger("agent")
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-MODEL_NAME = os.getenv("MODEL_NAME", "llama3.2:3b")
 NEWS_URL = os.getenv("NEWS_SERVICE_URL", "http://localhost:8102")
 SUMMARIZER_URL = os.getenv("SUMMARIZER_SERVICE_URL", "http://localhost:8103")
 SENTIMENT_URL = os.getenv("SENTIMENT_SERVICE_URL", "http://localhost:8104")
+RAG_URL = os.getenv("RAG_SERVICE_URL", "http://localhost:8106")
+RAG_TOP_K = int(os.getenv("RAG_TOP_K", "6"))
 NEWS_LIMIT = int(os.getenv("NEWS_LIMIT", "10"))
 DIGEST_BULLETS = 5
 
 SYSTEM_PROMPT = """You are a news digest agent. You MUST use your tools in this order:
 1. fetch_news with the user's topic
-2. summarize_headlines
-3. tag_sentiment
+2. retrieve_context
+3. summarize_headlines
+4. tag_sentiment
 Call exactly one tool at a time. If fetch_news finds no headlines, stop and reply NO_NEWS.
 After tag_sentiment succeeds, reply with the single word DONE."""
 
@@ -40,7 +43,8 @@ NO_NEWS_MESSAGE = "I couldn't find any recent news on that topic. Try a broader 
 
 def run_digest(topic: str) -> dict:
     state: dict = {
-        "caller": "agent", "fetched": False, "headlines": [], "bullets": [], "sentiment": None, "steps": []
+        "caller": "agent", "fetched": False, "retrieved": False, "headlines": [], "passages": [],
+        "bullets": [], "citations": [], "grounded": False, "sentiment": None, "steps": [],
     }
 
     def record(tool_name: str, detail: str) -> None:
@@ -56,10 +60,44 @@ def run_digest(topic: str) -> dict:
         record("fetch_news", f"topic={topic!r}, {len(state['headlines'])} headlines")
         if not state["headlines"]:
             return "No headlines found for this topic."
-        return f"Fetched {len(state['headlines'])} headlines. Next, call summarize_headlines."
+        return f"Fetched {len(state['headlines'])} headlines. Next, call retrieve_context."
+
+    def retrieve_context() -> str:
+        """Index the fetched articles in the vector database and retrieve the most relevant passages. Call after fetch_news."""
+        if not state["headlines"]:
+            return "No headlines yet. Call fetch_news first."
+        state["retrieved"] = True
+        try:
+            r = httpx.post(f"{RAG_URL}/ingest", json={"topic": topic, "limit": NEWS_LIMIT}, timeout=240)
+            r.raise_for_status()
+            ingested = r.json()
+            r = httpx.post(
+                f"{RAG_URL}/search",
+                json={"query": f"latest news about {topic}", "topic": topic, "k": RAG_TOP_K},
+                timeout=60,
+            )
+            r.raise_for_status()
+            state["passages"] = r.json()["results"]
+        except httpx.HTTPError as exc:  # RAG is an enhancement: degrade to headlines-only
+            reason = type(exc).__name__
+            if isinstance(exc, httpx.HTTPStatusError):
+                try:
+                    reason = str(exc.response.json().get("detail", reason))
+                except ValueError:
+                    pass
+            log.warning("RAG unavailable, using headlines only: %s", reason)
+            record("retrieve_context", f"unavailable ({reason[:160]}); using headlines only")
+            return "Retrieval unavailable. Next, call summarize_headlines."
+        full = sum(1 for p in state["passages"] if p.get("content_type") == "full_text")
+        record(
+            "retrieve_context",
+            f"{len(state['passages'])} passages ({full} from full article text), "
+            f"{ingested['chunks_stored']} new chunks indexed",
+        )
+        return f"Retrieved {len(state['passages'])} passages. Next, call summarize_headlines."
 
     def summarize_headlines() -> str:
-        """Summarize the fetched headlines into a 5-bullet digest. Call after fetch_news."""
+        """Summarize the retrieved passages (or headlines) into a 5-bullet digest. Call after retrieve_context."""
         if not state["headlines"]:
             return "No headlines yet. Call fetch_news first."
         payload = {
@@ -69,12 +107,22 @@ def run_digest(topic: str) -> dict:
                 f"{h['title']} ({h['source']})" if h.get("source") else h["title"]
                 for h in state["headlines"]
             ],
+            "passages": [
+                {"text": p["text"], "title": p.get("title"), "source": p.get("source"), "link": p.get("link")}
+                for p in state["passages"]
+            ],
             "bullets": DIGEST_BULLETS,
         }
         r = httpx.post(f"{SUMMARIZER_URL}/summarize", json=payload, timeout=180)
         r.raise_for_status()
-        state["bullets"] = r.json()["bullets"]
-        record("summarize_headlines", f"{len(state['bullets'])} bullets")
+        body = r.json()
+        state["bullets"], state["citations"], state["grounded"] = body["bullets"], body["citations"], body["grounded"]
+        cited = sum(1 for c in state["citations"] if c)
+        record(
+            "summarize_headlines",
+            f"{len(state['bullets'])} bullets"
+            + (f", {cited} cited to retrieved passages" if state["grounded"] else " (from headlines)"),
+        )
         return "Digest written. Next, call tag_sentiment."
 
     def tag_sentiment() -> str:
@@ -88,9 +136,10 @@ def run_digest(topic: str) -> dict:
         return "Sentiment tagged. Reply DONE."
 
     # 1. Let the agent plan and call the tools.
-    llm = ChatOllama(base_url=OLLAMA_BASE_URL, model=MODEL_NAME, temperature=0)
     agent = create_agent(
-        llm, [tool(fetch_news), tool(summarize_headlines), tool(tag_sentiment)], system_prompt=SYSTEM_PROMPT
+        get_chat_model(),
+        [tool(fetch_news), tool(retrieve_context), tool(summarize_headlines), tool(tag_sentiment)],
+        system_prompt=SYSTEM_PROMPT,
     )
     try:
         agent.invoke(
@@ -106,12 +155,28 @@ def run_digest(topic: str) -> dict:
         fetch_news(topic)
     if not state["headlines"]:
         return _response(topic, state, message=NO_NEWS_MESSAGE)
+    if not state["retrieved"]:
+        retrieve_context()
+        if state["passages"] and state["bullets"] and not state["grounded"]:
+            # The agent wrote the digest from headlines before retrieval ran: redo it grounded.
+            state["bullets"], state["citations"], state["sentiment"] = [], [], None
     if not state["bullets"]:
         summarize_headlines()
     if state["sentiment"] is None:
         tag_sentiment()
 
     return _response(topic, state, message="ok")
+
+
+def _citations(state: dict, bullet_index: int) -> list[dict]:
+    """Source articles behind one bullet (passage numbers are 1-based)."""
+    numbers = state["citations"][bullet_index] if bullet_index < len(state["citations"]) else []
+    return [
+        {"n": n, "title": state["passages"][n - 1].get("title"), "source": state["passages"][n - 1].get("source"),
+         "link": state["passages"][n - 1].get("link")}
+        for n in numbers
+        if 1 <= n <= len(state["passages"])
+    ]
 
 
 def _response(topic: str, state: dict, message: str) -> dict:
@@ -124,8 +189,26 @@ def _response(topic: str, state: dict, message: str) -> dict:
         "mode": mode,
         "overall_sentiment": sentiment["overall"],
         "digest": [
-            {"bullet": r["text"], "sentiment": r["sentiment"], "phrase": r["phrase"]}
-            for r in sentiment["results"]
+            {
+                "bullet": r["text"],
+                "sentiment": r["sentiment"],
+                "phrase": r["phrase"],
+                "citations": _citations(state, i),
+            }
+            for i, r in enumerate(sentiment["results"])
+        ],
+        "grounded": state["grounded"],
+        "passages": [
+            {
+                "n": i,
+                "title": p.get("title"),
+                "source": p.get("source"),
+                "link": p.get("link"),
+                "content_type": p.get("content_type"),
+                "score": p.get("score"),
+                "text": p["text"] if len(p["text"]) <= 300 else p["text"][:300].rsplit(" ", 1)[0] + "\u2026",
+            }
+            for i, p in enumerate(state["passages"], 1)
         ],
         "headlines": state["headlines"],
         "steps": state["steps"],

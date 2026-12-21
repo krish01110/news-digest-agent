@@ -11,7 +11,7 @@
     <div class="wrap masthead-row">
       <div>
         <h1>News Digest</h1>
-        <p class="tagline">Live headlines, summarised and read for sentiment by an AI agent running on this laptop.</p>
+        <p class="tagline">Live headlines, summarised and read for sentiment by an AI agent, grounded in articles it retrieves from a vector database.</p>
       </div>
       <div class="health" id="health" aria-live="polite">
         <span class="health-title">System</span>
@@ -46,7 +46,8 @@
       </div>
       <ol class="pipeline">
         <li><code>fetch_news</code> <span class="muted">news-service reads live RSS feeds</span></li>
-        <li><code>summarize_headlines</code> <span class="muted">summarizer-service writes 5 bullets</span></li>
+        <li><code>retrieve_context</code> <span class="muted">rag-service indexes the articles and retrieves the best passages</span></li>
+        <li><code>summarize_headlines</code> <span class="muted">summarizer-service writes 5 cited bullets</span></li>
         <li><code>tag_sentiment</code> <span class="muted">sentiment-service labels each bullet</span></li>
       </ol>
       <p class="muted small">A new topic usually takes 20–40 seconds. A topic asked in the last 5 minutes comes back from the cache instantly.</p>
@@ -64,6 +65,21 @@
 
       <ol class="digest" id="digest"></ol>
 
+      <section class="panel evidence">
+        <h3>Evidence retrieved from the vector database <span class="muted" id="passage-count"></span></h3>
+        <ol class="passages" id="passages"></ol>
+      </section>
+
+      <section class="panel ask" id="ask-panel">
+        <h3>Ask a question about this news</h3>
+        <form class="ask-row" id="ask-form" autocomplete="off">
+          <input id="question" type="text" minlength="3" maxlength="300"
+                 placeholder="e.g. What is holding back adoption?" required>
+          <button type="submit" id="ask-submit">Ask</button>
+        </form>
+        <div id="ask-result" aria-live="polite"></div>
+      </section>
+
       <div class="columns">
         <section class="panel">
           <h3>How the agent worked</h3>
@@ -78,7 +94,7 @@
   </main>
 
   <footer class="wrap footer">
-    <p>Browser → <b>frontend</b> → <b>gateway</b> → <b>agent-service</b> → <b>news-service</b> · <b>summarizer-service</b> · <b>sentiment-service</b>, with Llama-3.2-3B running in Ollama.</p>
+    <p>Browser → <b>frontend</b> → <b>gateway</b> → <b>agent-service</b> → <b>news-service</b> · <b>rag-service</b> (Qdrant vector DB) · <b>summarizer-service</b> · <b>sentiment-service</b>, with Redis caching and a swappable LLM (local Ollama by default).</p>
   </footer>
 
   <script src="app.js"></script>

@@ -8,10 +8,13 @@ const SERVICE_NAMES = [
   ["news-service", "news"],
   ["summarizer-service", "summarizer"],
   ["sentiment-service", "sentiment"],
+  ["rag-service", "rag"],
   ["ollama", "Ollama"],
+  ["redis", "cache"],
 ];
 const TOOL_SERVICE = {
   fetch_news: "news-service",
+  retrieve_context: "rag-service",
   summarize_headlines: "summarizer-service",
   tag_sentiment: "sentiment-service",
 };
@@ -58,7 +61,7 @@ async function refreshHealth() {
   } catch {
     statuses = { gateway: "down" };
   }
-  list.innerHTML = SERVICE_NAMES.map(([key, name]) => {
+  list.innerHTML = SERVICE_NAMES.filter(([key]) => key in statuses).map(([key, name]) => {
     const state = statuses[key] === "up" ? "up" : statuses[key] ? "down" : "";
     const title = statuses[key] ? `${name}: ${statuses[key]}` : `${name}: unknown`;
     return `<li title="${esc(title)}"><span class="dot ${state}"></span>${esc(name)}</li>`;
@@ -68,6 +71,7 @@ async function refreshHealth() {
 /* ---------- Digest ---------- */
 
 let timer = null;
+let currentTopic = null;
 
 function setWorking(topic) {
   $("#working-topic").textContent = topic;
@@ -122,8 +126,11 @@ function renderResult(data) {
 
   $("#digest").innerHTML = digest.map((item) => {
     const l = label(item.sentiment);
+    const cites = (item.citations || []).map((c) =>
+      `<a class="cite" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener noreferrer"
+          title="${esc((c.source ? c.source + ": " : "") + (c.title || ""))}">${esc(c.n)}</a>`).join("");
     return `<li>
-      <span class="text">${highlight(item.bullet, item.phrase, l)}</span>
+      <span class="text">${highlight(item.bullet, item.phrase, l)}${cites ? ` <span class="cites">${cites}</span>` : ""}</span>
       <span class="tag ${l}">${l}</span>
     </li>`;
   }).join("");
@@ -134,6 +141,23 @@ function renderResult(data) {
       <span class="by ${by}">${by === "agent" ? "chosen by agent" : "fallback"}</span>
       <div class="muted">${esc(s.detail)}</div></li>`;
   }).join("");
+
+  const passages = data.passages || [];
+  $("#passage-count").textContent = passages.length ? `(${passages.length} passages)` : "";
+  $("#passages").innerHTML = passages.length ? passages.map((p) => `
+    <li>
+      <div class="passage-head">
+        <span class="cite-num">${esc(p.n)}</span>
+        <a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
+        <span class="muted"> · ${esc(p.source || "unknown source")}</span>
+        <span class="ctype ${p.content_type === "full_text" ? "full" : ""}">${p.content_type === "full_text" ? "full article" : "snippet"}</span>
+        ${p.score != null ? `<span class="muted score">similarity ${esc(p.score)}</span>` : ""}
+      </div>
+      <p class="passage-text">${esc(p.text)}</p>
+    </li>`).join("")
+    : `<li class="muted">Retrieval was unavailable for this run (see \u201cHow the agent worked\u201d), so this digest was written from headlines only.</li>`;
+  currentTopic = data.topic;
+  $("#ask-result").innerHTML = "";
 
   const headlines = data.headlines || [];
   $("#headline-count").textContent = `(${headlines.length})`;
@@ -167,6 +191,45 @@ async function getDigest(topic) {
   }
   refreshHealth();
 }
+
+/* ---------- Ask (RAG question answering) ---------- */
+
+function renderAnswer(data) {
+  const byNumber = new Map((data.citations || []).map((c) => [c.n, c]));
+  const text = esc(data.answer).replace(/\[(\d+)\]/g, (match, n) => {
+    const c = byNumber.get(Number(n));
+    return c ? `<a class="cite" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener noreferrer"
+      title="${esc((c.source ? c.source + ": " : "") + (c.title || ""))}">${esc(n)}</a>` : "";
+  });
+  const sources = (data.citations || []).map((c) => `
+    <li><span class="cite-num">${esc(c.n)}</span>
+      <a href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener noreferrer">${esc(c.title)}</a>
+      <span class="muted"> · ${esc(c.source || "unknown source")}</span></li>`).join("");
+  $("#ask-result").innerHTML = `<p class="answer">${text}</p>
+    ${sources ? `<ol class="answer-sources">${sources}</ol>` : ""}
+    <p class="muted small">${esc(formatLatency(data.latency_ms, data.cached))}</p>`;
+}
+
+$("#ask-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = $("#question").value.trim();
+  if (question.length < 3 || $("#ask-submit").disabled) return;
+  $("#ask-submit").disabled = true;
+  $("#ask-result").innerHTML = `<p class="muted">Searching the indexed articles…</p>`;
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, topic: currentTopic }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) renderAnswer(data);
+    else $("#ask-result").innerHTML = `<p class="error-text">${esc(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`)}</p>`;
+  } catch {
+    $("#ask-result").innerHTML = `<p class="error-text">Can't reach the gateway.</p>`;
+  }
+  $("#ask-submit").disabled = false;
+});
 
 /* ---------- Wiring ---------- */
 
