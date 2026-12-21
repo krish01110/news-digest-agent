@@ -1,16 +1,25 @@
 name: news-digest-agent
 
-# Ollama runs on the host machine (uses your GPU directly); containers reach it
-# through host.docker.internal. Override OLLAMA_BASE_URL / MODEL_NAME in .env.
+# By default Ollama runs on the host machine (uses your GPU directly); containers reach it
+# through host.docker.internal. To use a hosted / scaled model server instead, set in .env:
+#   LLM_PROVIDER=openai  OPENAI_BASE_URL=...  OPENAI_API_KEY=...  MODEL_NAME=...   (OpenAI, vLLM, Groq...)
+#   LLM_PROVIDER=anthropic  ANTHROPIC_API_KEY=...  MODEL_NAME=...
 x-llm-env: &llm-env
+  LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
   OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
   MODEL_NAME: ${MODEL_NAME:-llama3.2:3b}
+  OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-ollama}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
 
 x-service-urls: &service-urls
   AGENT_SERVICE_URL: http://agent-service:8000
   NEWS_SERVICE_URL: http://news-service:8000
   SUMMARIZER_SERVICE_URL: http://summarizer-service:8000
   SENTIMENT_SERVICE_URL: http://sentiment-service:8000
+  RAG_SERVICE_URL: http://rag-service:8000
 
 x-healthcheck: &healthcheck
   test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
@@ -40,13 +49,18 @@ services:
     environment:
       <<: [*llm-env, *service-urls]
       CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      REDIS_URL: redis://redis:6379/0
     extra_hosts: *host-gateway
     healthcheck: *healthcheck
     depends_on:
       agent-service: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   agent-service:
-    build: ./services/agent-service
+    build:
+      context: ./services/agent-service
+      args: { LLM_EXTRAS: "${LLM_EXTRAS:-}" }
     ports: ["8101:8000"]
     environment:
       <<: [*llm-env, *service-urls]
@@ -57,6 +71,35 @@ services:
       news-service: { condition: service_healthy }
       summarizer-service: { condition: service_healthy }
       sentiment-service: { condition: service_healthy }
+      rag-service: { condition: service_healthy }
+
+  rag-service:
+    build:
+      context: ./services/rag-service
+      args: { LLM_EXTRAS: "${LLM_EXTRAS:-}" }
+    ports: ["8106:8000"]
+    environment:
+      <<: [*llm-env, *service-urls]
+      QDRANT_URL: http://qdrant:6333
+    extra_hosts: *host-gateway
+    healthcheck: *healthcheck
+    depends_on:
+      news-service: { condition: service_healthy }
+      qdrant: { condition: service_started }
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.6
+    ports: ["6333:6333"]
+    volumes: ["qdrant_data:/qdrant/storage"]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   news-service:
     build: ./services/news-service
@@ -64,15 +107,22 @@ services:
     healthcheck: *healthcheck
 
   summarizer-service:
-    build: ./services/summarizer-service
+    build:
+      context: ./services/summarizer-service
+      args: { LLM_EXTRAS: "${LLM_EXTRAS:-}" }
     ports: ["8103:8000"]
     environment: *llm-env
     extra_hosts: *host-gateway
     healthcheck: *healthcheck
 
   sentiment-service:
-    build: ./services/sentiment-service
+    build:
+      context: ./services/sentiment-service
+      args: { LLM_EXTRAS: "${LLM_EXTRAS:-}" }
     ports: ["8104:8000"]
     environment: *llm-env
     extra_hosts: *host-gateway
     healthcheck: *healthcheck
+
+volumes:
+  qdrant_data:

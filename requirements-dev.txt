@@ -4,6 +4,11 @@
 -r services/news-service/requirements.txt
 -r services/summarizer-service/requirements.txt
 -r services/sentiment-service/requirements.txt
+-r services/rag-service/requirements.txt
+
+# Optional LLM providers (tested by tests/unit/test_llm_factory.py)
+langchain-openai>=1.0
+langchain-anthropic>=1.0
 
 # Tests
 pytest>=8.0

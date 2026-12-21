@@ -51,6 +51,16 @@ def _source_of(entry) -> str | None:
     return clean_text(source) or None
 
 
+def snippet_of(entry, title: str, source: str | None) -> str:
+    """The feed's own description, minus the headline/source it often just repeats."""
+    snippet = clean_text(entry.get("summary") or entry.get("description"))
+    if snippet.lower().startswith(title.lower()):
+        snippet = snippet[len(title):].strip(" -:\u00a0")
+    if not snippet or (source and snippet.lower() == source.lower()):
+        return ""
+    return snippet
+
+
 def content_words(title: str, ignore: set[str] = frozenset()) -> set[str]:
     """Lower-cased words of a title, minus stopwords and `ignore` (the topic's words)."""
     words = {w.lower() for w in WORD_RE.findall(title)}
@@ -99,6 +109,7 @@ def parse_entries(entries, limit: int, topic: str = "") -> list[dict]:
                 "source": source,
                 "link": entry.get("link", ""),
                 "published": entry.get("published"),
+                "summary": snippet_of(entry, title, source) or None,
             }
         )
         if len(headlines) >= limit:
