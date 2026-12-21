@@ -1,17 +1,15 @@
 """sentiment-service: tags each digest bullet positive/neutral/negative with a supporting phrase."""
 import json
-import os
 import re
 from collections import Counter
 
 from fastapi import FastAPI, HTTPException
-from langchain_ollama import ChatOllama
 from pydantic import BaseModel
+
+from .llm import MODEL_NAME, get_chat_model
 
 app = FastAPI(title="sentiment-service", version="0.1.0")
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-MODEL_NAME = os.getenv("MODEL_NAME", "llama3.2:3b")
 LABELS = {"positive", "neutral", "negative"}
 JSON_OBJECT_RE = re.compile(r"\{.*?\}", re.DOTALL)
 FALLBACK_PHRASE_WORDS = 5
@@ -69,7 +67,7 @@ def grounded_phrase(phrase: str, text: str) -> str:
     return " ".join(text.split()[:FALLBACK_PHRASE_WORDS])
 
 
-def classify(llm: ChatOllama, text: str) -> SentimentResult:
+def classify(llm, text: str) -> SentimentResult:
     data = parse_json(str(llm.invoke(PROMPT.format(text=text)).content))
     label = str(data.get("sentiment", "")).lower().strip()
     if label not in LABELS:
@@ -97,7 +95,7 @@ def sentiment(req: SentimentRequest):
     if not req.texts:
         raise HTTPException(status_code=422, detail="No texts to classify")
 
-    llm = ChatOllama(base_url=OLLAMA_BASE_URL, model=MODEL_NAME, temperature=0, format="json")
+    llm = get_chat_model(json_mode=True)
     try:
         results = [classify(llm, text) for text in req.texts]
     except Exception as exc:
