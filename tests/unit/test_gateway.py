@@ -187,3 +187,25 @@ def test_trending_topics_come_from_the_news_service(gateway, monkeypatch):
 def test_trending_passes_on_a_feed_outage(gateway, monkeypatch):
     mock_upstream(monkeypatch, lambda req: httpx.Response(502, json={"detail": "RSS feed unavailable"}))
     assert TestClient(gateway.app).get("/api/trending").status_code == 502
+
+
+def test_translate_sends_only_new_texts_to_the_model(gateway, monkeypatch):
+    sent = []
+
+    def upstream(req):
+        texts = json.loads(req.content)["texts"]
+        sent.append(texts)
+        return httpx.Response(200, json={"texts": [None if t == "bad" else f"hi:{t}" for t in texts]})
+
+    mock_upstream(monkeypatch, upstream)
+    client = TestClient(gateway.app)
+    assert client.post("/api/translate", json={"texts": ["a", "b", "a"]}).json() == {"texts": ["hi:a", "hi:b", "hi:a"]}
+    assert client.post("/api/translate", json={"texts": ["b", "c", "bad"]}).json() == {"texts": ["hi:b", "hi:c", None]}
+    assert client.post("/api/translate", json={"texts": ["bad"]}).json() == {"texts": [None]}
+    assert sent == [["a", "b"], ["c", "bad"], ["bad"]]
+
+
+def test_translate_passes_on_a_model_failure(gateway, monkeypatch):
+    mock_upstream(monkeypatch, lambda req: httpx.Response(503, json={"detail": "SLM unavailable"}))
+    r = TestClient(gateway.app).post("/api/translate", json={"texts": ["a"]})
+    assert r.status_code == 503 and r.json()["detail"] == "SLM unavailable"

@@ -41,7 +41,7 @@ function setNode(id, state, caption, time = "") {
   node.classList.remove("running", "done");
   if (state) node.classList.add(state);
   const text = node.querySelector(".caption");
-  text.textContent = caption ?? text.dataset.role;
+  text.textContent = caption ?? t(text.dataset.role);
   node.querySelector(".node-time").textContent = time;
 }
 

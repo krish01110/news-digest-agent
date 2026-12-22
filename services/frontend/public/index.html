@@ -4,9 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News Digest Agent</title>
+  <script>
+    // Before the first paint, so the page never flashes in the wrong colours or language.
+    (() => {
+      const saved = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+      const root = document.documentElement;
+      root.dataset.theme = saved("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      if (saved("language") === "hi") root.lang = "hi";
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Sans+Devanagari:wght@400;500;600&amp;family=Noto+Serif+Devanagari:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,15 +25,22 @@
       <form class="top-search" id="top-form" autocomplete="off" hidden>
         <label class="field">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="top-topic" type="text" aria-label="Topic" minlength="2" maxlength="100" required>
+          <input id="top-topic" type="text" aria-label="Topic" data-t-attr="aria-label" minlength="2" maxlength="100" required>
         </label>
-        <button type="submit" class="button">Get digest</button>
+        <button type="submit" class="button" data-t>Get digest</button>
       </form>
-      <div class="status">
-        <button type="button" class="status-button" id="status-button" aria-expanded="false" aria-controls="status-list">
-          <span class="dot" id="status-dot"></span><span id="status-text">Checking services</span>
+      <div class="bar-tools">
+        <div class="status">
+          <button type="button" class="status-button" id="status-button" aria-expanded="false" aria-controls="status-list">
+            <span class="dot" id="status-dot"></span><span id="status-text">Checking services</span>
+          </button>
+          <ul class="status-list" id="status-list" hidden></ul>
+        </div>
+        <button type="button" class="tool" id="language-button"></button>
+        <button type="button" class="tool square" id="theme-button" aria-label="Dark mode" title="Dark mode" data-t-attr="aria-label title">
+          <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+          <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.400 1.400M17.3 17.3l1.400 1.400M5.3 18.700l1.400-1.400M17.3 6.700l1.400-1.400"/></svg>
         </button>
-        <ul class="status-list" id="status-list" hidden></ul>
       </div>
     </div>
   </header>
@@ -32,22 +48,22 @@
   <main class="wrap">
     <section id="start">
       <div class="hero">
-        <h1>Five points on today’s news, each with its source</h1>
+        <h1 data-t>Five points on today’s news, each with its source</h1>
         <form class="hero-search" id="hero-form" autocomplete="off">
           <label class="field">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="hero-topic" type="text" aria-label="Topic" placeholder="A topic, like electric vehicles" minlength="2" maxlength="100" required>
+            <input id="hero-topic" type="text" aria-label="Topic" data-t-attr="aria-label placeholder" placeholder="A topic, like electric vehicles" minlength="2" maxlength="100" required>
           </label>
-          <button type="submit" class="button">Get digest</button>
+          <button type="submit" class="button" data-t>Get digest</button>
         </form>
         <div class="trending">
-          <h2 id="topics-title">Trending now</h2>
+          <h2 id="topics-title" data-t>Trending now</h2>
           <div class="topics" id="topics" aria-labelledby="topics-title" role="group"></div>
         </div>
       </div>
 
       <div class="recent" id="recent" hidden>
-        <h2>Your recent digests</h2>
+        <h2 data-t>Your recent digests</h2>
         <ul id="recent-list"></ul>
       </div>
     </section>
@@ -74,17 +90,18 @@
         <p id="result-meta"></p>
       </div>
       <div class="mood-line" id="mood-line" role="group"></div>
-      <div class="filters" id="filters" role="group" aria-label="Show points by mood"></div>
-      <p class="ungrounded" id="ungrounded" hidden>Written from headlines only. Retrieval was unavailable for this run, so no point cites a source</p>
+      <div class="filters" id="filters" role="group" aria-label="Show points by mood" data-t-attr="aria-label"></div>
+      <p class="ungrounded" id="ungrounded" data-t hidden>Written from headlines only. Retrieval was unavailable for this run, so no point cites a source</p>
+      <p class="ungrounded" id="untranslated" role="status" hidden></p>
       <div id="points"></div>
 
       <section class="ask">
-        <h2>Ask about these articles</h2>
+        <h2 data-t>Ask about these articles</h2>
         <form id="ask-form" autocomplete="off">
           <label class="field">
-            <input id="question" type="text" aria-label="Question about these articles" minlength="3" maxlength="300" placeholder="e.g. What is holding back adoption?" required>
+            <input id="question" type="text" aria-label="Question about these articles" data-t-attr="aria-label placeholder" minlength="3" maxlength="300" placeholder="e.g. What is holding back adoption?" required>
           </label>
-          <button type="submit" class="button accent" id="ask-submit">Ask</button>
+          <button type="submit" class="button accent" id="ask-submit" data-t>Ask</button>
         </form>
         <div class="topics" id="ask-ideas"></div>
         <ol class="thread" id="thread" aria-live="polite"></ol>
@@ -101,20 +118,20 @@
 
   <footer class="wrap footer">
     <div class="footer-row">
-      <p>Built with FastAPI, LangChain, Qdrant, Redis and Docker</p>
+      <p data-t>Built with FastAPI, LangChain, Qdrant, Redis and Docker</p>
       <div class="footer-links">
-        <button type="button" class="quiet-button" id="system-button" aria-haspopup="dialog"><span class="dot" id="system-dot"></span>Live system</button>
-        <a class="quiet-button" href="https://github.com/krish01110/news-digest-agent" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        <button type="button" class="quiet-button" id="system-button" aria-haspopup="dialog"><span class="dot" id="system-dot"></span><span data-t>Live system</span></button>
+        <a class="quiet-button" href="https://github.com/krish01110/news-digest-agent" target="_blank" rel="noopener noreferrer" data-t>Source on GitHub</a>
       </div>
     </div>
   </footer>
 
   <dialog class="system" id="system" aria-labelledby="map-title">
-    <button type="button" class="close" id="system-close" aria-label="Close">
+    <button type="button" class="close" id="system-close" aria-label="Close" data-t-attr="aria-label">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
     <div class="map-slot" data-slot="system">
-  <section class="map" id="map" aria-label="Service map">
+  <section class="map" id="map" aria-label="Service map" data-t-attr="aria-label">
     <div class="map-head"><h2 id="map-title">Live system</h2><p id="map-note"></p></div>
     <div class="map-body" id="map-body">
       <svg class="wires" id="wires" aria-hidden="true"></svg>
@@ -132,6 +149,7 @@
     </div>
   </dialog>
 
+  <script src="i18n.js"></script>
   <script src="map.js"></script>
   <script src="app.js"></script>
 </body>
