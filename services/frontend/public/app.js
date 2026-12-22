@@ -14,11 +14,11 @@ const SERVICE_NAMES = [
   ["ollama", "Ollama"],
   ["redis", "cache"],
 ];
-const TOOL_SERVICE = {
-  fetch_news: "news-service",
-  retrieve_context: "rag-service",
-  summarize_headlines: "summarizer-service",
-  tag_sentiment: "sentiment-service",
+const TOOLS = {
+  fetch_news: ["Read the headlines", "news-service"],
+  retrieve_context: ["Retrieve passages", "rag-service"],
+  summarize_headlines: ["Write five points", "summarizer-service"],
+  tag_sentiment: ["Mark the mood", "sentiment-service"],
 };
 const LABELS = ["positive", "neutral", "negative"];
 
@@ -37,24 +37,32 @@ function label(value) {
   return LABELS.includes(value) ? value : "neutral";
 }
 
+function capitalise(text) {
+  const value = String(text ?? "");
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 function highlight(text, phrase, cls) {
   const at = phrase ? text.toLowerCase().indexOf(phrase.toLowerCase()) : -1;
   if (at < 0) return esc(text);
   return esc(text.slice(0, at))
-    + `<mark class="${cls}">${esc(text.slice(at, at + phrase.length))}</mark>`
+    + `<span class="phrase ${cls}">${esc(text.slice(at, at + phrase.length))}</span>`
     + esc(text.slice(at + phrase.length));
 }
 
 function formatLatency(ms, cached) {
-  if (cached) return `${ms ?? 0} ms (from cache)`;
-  if (ms == null) return "–";
+  if (cached) return `from cache in ${ms ?? 0} ms`;
+  if (ms == null) return "";
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
 }
 
-/* ---------- Health strip ---------- */
+function externalLink(url, text, cls = "") {
+  return `<a class="${cls}" href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+}
+
+/* ---------- Service status ---------- */
 
 async function refreshHealth() {
-  const list = $("#health-list");
   let statuses = {};
   try {
     const res = await fetch("/api/health");
@@ -63,115 +71,159 @@ async function refreshHealth() {
   } catch {
     statuses = { gateway: "down" };
   }
-  list.innerHTML = SERVICE_NAMES.filter(([key]) => key in statuses).map(([key, name]) => {
-    const state = statuses[key] === "up" ? "up" : statuses[key] ? "down" : "";
-    const title = statuses[key] ? `${name}: ${statuses[key]}` : `${name}: unknown`;
-    return `<li title="${esc(title)}"><span class="dot ${state}"></span>${esc(name)}</li>`;
+  const known = SERVICE_NAMES.filter(([key]) => key in statuses);
+  const down = known.filter(([key]) => statuses[key] !== "up").length;
+  $("#status-dot").className = `dot ${down ? "down" : "up"}`;
+  $("#status-text").textContent = statuses.gateway !== "up" ? "Gateway unreachable"
+    : down ? `${down} of ${known.length} services down`
+      : `All ${known.length} services up`;
+  $("#status-list").innerHTML = known.map(([key, name]) => {
+    const up = statuses[key] === "up";
+    return `<li><span class="dot ${up ? "up" : "down"}"></span><span>${esc(name)}</span><span>${esc(statuses[key] || "unknown")}</span></li>`;
   }).join("");
+}
+
+function toggleStatus(open) {
+  $("#status-list").hidden = !open;
+  $("#status-button").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- Views ---------- */
+
+function show(view) {
+  ["start", "working", "notice", "result"].forEach((id) => { $(`#${id}`).hidden = id !== view; });
+  $("#top-form").hidden = view === "start";
 }
 
 /* ---------- Digest ---------- */
 
 let timer = null;
+let busy = false;
 let currentTopic = null;
+let digestNumbers = new Map(); // article link -> the number shown beside the points
+let highestNumber = 0;
 
-function setWorking(topic) {
-  $("#working-topic").textContent = topic;
-  $("#working").hidden = false;
-  $("#notice").hidden = true;
-  $("#result").hidden = true;
-  $("#submit").disabled = true;
-  const started = Date.now();
-  $("#elapsed").textContent = "0 s";
-  timer = setInterval(() => {
-    $("#elapsed").textContent = `${Math.round((Date.now() - started) / 1000)} s`;
-  }, 1000);
+function setBusy(value) {
+  busy = value;
+  document.querySelectorAll("#top-form button, #hero-form button").forEach((b) => { b.disabled = value; });
 }
 
-function stopWorking() {
-  clearInterval(timer);
-  $("#working").hidden = true;
-  $("#submit").disabled = false;
-}
-
-function showNotice(title, text, isError) {
+function showNotice(title, text, action) {
   const box = $("#notice");
-  box.className = `panel notice${isError ? " error" : ""}`;
-  box.innerHTML = `<strong>${esc(title)}</strong><span>${esc(text)}</span>`;
-  box.hidden = false;
+  box.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>${action === "retry"
+    ? '<button type="button" class="button" id="retry">Try again</button>'
+    : '<a href="/">Choose another topic</a>'}`;
+  show("notice");
+}
+
+// The first chunk of an article starts with its headline, often twice; the margin already shows it.
+function passageBody(passage) {
+  const title = String(passage.title || "");
+  let text = String(passage.text || "");
+  while (title && text.startsWith(title)) text = text.slice(title.length).replace(/^[.\s]+/, "");
+  return text || passage.text;
+}
+
+// One source beside a point: where it came from, with the retrieved passage on demand.
+function sourceBlock(source, passage, id) {
+  const meta = passage ? [
+    passage.content_type === "full_text" ? "Full article" : "Feed snippet",
+    passage.score != null ? `similarity ${Number(passage.score).toFixed(2)}` : "",
+  ].filter(Boolean).join(" · ") : "";
+  return `<aside class="source" aria-label="Source ${esc(source.n)}">
+    <div class="source-head"><span class="cite">${esc(source.n)}</span><b>${esc(source.source || "Unknown source")}</b></div>
+    ${externalLink(source.link, source.title || "Open the article", "source-title")}
+    ${meta ? `<span class="source-meta">${esc(meta)}</span>` : ""}
+    ${passage ? `<button type="button" class="text-button" data-passage="${esc(id)}" aria-expanded="false" aria-controls="${esc(id)}">Show passage</button>
+    <p class="passage" id="${esc(id)}" hidden>${esc(passageBody(passage))}</p>` : ""}
+  </aside>`;
 }
 
 function renderResult(data) {
   const digest = data.digest || [];
   if (!digest.length) {
-    showNotice("No digest for this topic", data.message || "No recent news found.", false);
+    showNotice("No digest for this topic", data.message || "No recent news found.", "home");
     return;
   }
+  const passages = data.passages || [];
+  const headlines = data.headlines || [];
+  const byNumber = new Map(passages.map((p) => [p.n, p]));
+  const cited = new Set();
+  digestNumbers = new Map();
+  highestNumber = passages.reduce((max, p) => Math.max(max, p.n), 0);
+  const remember = (link, n) => { if (link && !digestNumbers.has(link)) digestNumbers.set(link, n); };
+  digest.forEach((item) => (item.citations || []).forEach((c) => { cited.add(c.n); remember(c.link, c.n); }));
+  passages.forEach((p) => remember(p.link, p.n));
 
-  $("#result-topic").textContent = data.topic;
-
-  const overall = label(data.overall_sentiment);
-  const mode = data.mode === "agent" ? "agent" : data.mode === "agent+fallback" ? "agent + fallback" : esc(data.mode);
-  $("#result-meta").innerHTML = `
-    <div><dt>Overall</dt><dd><span class="tag ${overall}">${overall}</span></dd></div>
-    <div><dt>Built from</dt><dd>${(data.headlines || []).length} headlines</dd></div>
-    <div><dt>Time</dt><dd>${esc(formatLatency(data.latency_ms, data.cached))}</dd></div>
-    <div><dt>Mode</dt><dd>${mode}</dd></div>`;
+  currentTopic = data.topic;
+  $("#result-topic").textContent = capitalise(data.topic);
+  $("#result-meta").textContent = [
+    new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+    data.overall_sentiment ? `Overall ${label(data.overall_sentiment)}` : "",
+    `${headlines.length} headlines read`,
+    formatLatency(data.latency_ms, data.cached),
+  ].filter(Boolean).join(" · ");
 
   const counts = { positive: 0, neutral: 0, negative: 0 };
   digest.forEach((item) => { counts[label(item.sentiment)] += 1; });
-  $("#balance").innerHTML = `
-    <div class="bar" role="img" aria-label="${counts.positive} positive, ${counts.neutral} neutral, ${counts.negative} negative">
-      ${LABELS.map((l) => `<span class="${l}" style="flex:${counts[l]}"></span>`).join("")}
-    </div>
-    <div class="legend">${LABELS.map((l) => `<span>${counts[l]} ${l}</span>`).join("")}</div>`;
-
-  $("#digest").innerHTML = digest.map((item) => {
+  $("#mood-line").setAttribute("aria-label",
+    `Mood of the points: ${counts.positive} positive, ${counts.neutral} neutral, ${counts.negative} negative`);
+  $("#mood-line").innerHTML = digest.map((item, i) => {
     const l = label(item.sentiment);
-    const cites = (item.citations || []).map((c) =>
-      `<a class="cite" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener noreferrer"
-          title="${esc((c.source ? c.source + ": " : "") + (c.title || ""))}">${esc(c.n)}</a>`).join("");
-    return `<li>
-      <span class="text">${highlight(item.bullet, item.phrase, l)}${cites ? ` <span class="cites">${cites}</span>` : ""}</span>
-      <span class="tag ${l}">${l}</span>
-    </li>`;
+    return `<a class="${l}" href="#p${i + 1}">${i + 1} ${capitalise(l)}</a>`;
   }).join("");
 
-  $("#steps").innerHTML = (data.steps || []).map((s) => {
-    const by = s.called_by === "fallback" ? "fallback" : "agent";
-    return `<li><code>${esc(s.tool)}</code> → ${esc(TOOL_SERVICE[s.tool] || "")}
-      <span class="by ${by}">${by === "agent" ? "chosen by agent" : "fallback"}</span>
-      <div class="muted">${esc(s.detail)}</div></li>`;
+  $("#ungrounded").hidden = passages.length > 0;
+  $("#points").innerHTML = digest.map((item, i) => {
+    const l = label(item.sentiment);
+    const sources = (item.citations || []).map((c) => sourceBlock(c, byNumber.get(c.n), `passage-${i}-${c.n}`)).join("");
+    const none = passages.length ? "No source cited" : "No source retrieved";
+    return `<article class="point" id="p${i + 1}">
+      <div class="claim"><span class="num">${i + 1}</span><div>
+        <p>${highlight(item.bullet, item.phrase, l)}</p>
+        <span class="mood-name"><span class="dot ${l}"></span>${capitalise(l)}</span>
+      </div></div>
+      ${sources || `<aside class="source"><span class="source-meta">${none}</span></aside>`}
+    </article>`;
   }).join("");
 
-  const passages = data.passages || [];
-  $("#passage-count").textContent = passages.length ? `(${passages.length} passages)` : "";
-  $("#passages").innerHTML = passages.length ? passages.map((p) => `
-    <li>
-      <div class="passage-head">
-        <span class="cite-num">${esc(p.n)}</span>
-        <a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
-        <span class="muted"> · ${esc(p.source || "unknown source")}</span>
-        <span class="ctype ${p.content_type === "full_text" ? "full" : ""}">${p.content_type === "full_text" ? "full article" : "snippet"}</span>
-        ${p.score != null ? `<span class="muted score">similarity ${esc(p.score)}</span>` : ""}
-      </div>
-      <p class="passage-text">${esc(p.text)}</p>
-    </li>`).join("")
-    : `<li class="muted">Retrieval was unavailable for this run (see \u201cHow the agent worked\u201d), so this digest was written from headlines only.</li>`;
-  currentTopic = data.topic;
-  $("#ask-result").innerHTML = "";
+  const others = passages.filter((p) => !cited.has(p.n));
+  $("#also").hidden = !others.length;
+  $("#also").innerHTML = others.length
+    ? `<h2>Also retrieved, not cited by any point</h2>${others.map((p) => sourceBlock(p, p, `passage-also-${p.n}`)).join("")}`
+    : "";
 
-  const headlines = data.headlines || [];
-  $("#headline-count").textContent = `(${headlines.length})`;
+  $("#steps").innerHTML = (data.steps || []).map((s, i) => {
+    const [name, service] = TOOLS[s.tool] || [s.tool, ""];
+    const by = s.called_by === "fallback" ? "run by the fallback" : "chosen by the agent";
+    return `<li><span class="num">${i + 1}</span><div>
+      <b>${esc(name)}</b>
+      <span class="detail">${esc(s.detail)}</span>
+      <span class="by">${esc([service, by].filter(Boolean).join(" · "))}</span>
+    </div></li>`;
+  }).join("");
+
+  $("#headline-title").textContent = `The ${headlines.length} headlines it read`;
   $("#headlines").innerHTML = headlines.map((h) => `
-    <li><a href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener noreferrer">${esc(h.title)}</a>
-      ${h.source ? `<span class="muted"> · ${esc(h.source)}</span>` : ""}</li>`).join("");
+    <li>${externalLink(h.link, h.title)}<span>${esc(h.source || "")}</span></li>`).join("");
 
-  $("#result").hidden = false;
+  $("#question").value = "";
+  $("#ask-result").innerHTML = "";
+  show("result");
 }
 
 async function getDigest(topic) {
-  setWorking(topic);
+  if (busy) return;
+  setBusy(true);
+  currentTopic = null;
+  $("#top-topic").value = topic;
+  $("#hero-topic").value = topic;
+  $("#working-topic").textContent = capitalise(topic);
+  $("#elapsed").textContent = "0";
+  const started = Date.now();
+  timer = setInterval(() => { $("#elapsed").textContent = Math.round((Date.now() - started) / 1000); }, 1000);
+  show("working");
+  window.scrollTo(0, 0);
   try {
     const res = await fetch("/api/digest", {
       method: "POST",
@@ -179,73 +231,107 @@ async function getDigest(topic) {
       body: JSON.stringify({ topic }),
     });
     const data = await res.json().catch(() => ({}));
-    stopWorking();
-    if (!res.ok) {
+    if (res.ok) {
+      renderResult(data);
+    } else {
       const detail = typeof data.detail === "string" ? data.detail
         : res.status === 422 ? "The topic must be 2 to 100 characters." : `HTTP ${res.status}`;
-      showNotice("Something went wrong", detail, true);
-    } else {
-      renderResult(data);
+      const title = res.status === 429 ? "Too many requests"
+        : /model provider/i.test(detail) ? "The model is busy" : "Something went wrong";
+      showNotice(title, detail, "retry");
     }
-  } catch (err) {
-    stopWorking();
-    showNotice("Can't reach the gateway", "Check that the project is running (docker compose up).", true);
+  } catch {
+    showNotice("Can't reach the gateway", "Check that the project is running (docker compose up).", "retry");
   }
+  clearInterval(timer);
+  setBusy(false);
   refreshHealth();
 }
 
 /* ---------- Ask (RAG question answering) ---------- */
 
+// /api/ask numbers its sources on its own, so match them by link to the numbers beside the points.
 function renderAnswer(data) {
-  const byNumber = new Map((data.citations || []).map((c) => [c.n, c]));
-  const text = esc(data.answer).replace(/\[(\d+)\]/g, (match, n) => {
-    const c = byNumber.get(Number(n));
-    return c ? `<a class="cite" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener noreferrer"
-      title="${esc((c.source ? c.source + ": " : "") + (c.title || ""))}">${esc(n)}</a>` : "";
+  let next = highestNumber;
+  const shown = new Map(); // ask number -> source with the number to display
+  const byLink = new Map();
+  (data.citations || []).forEach((c) => {
+    const key = c.link || c.title;
+    if (!byLink.has(key)) byLink.set(key, { ...c, shown: digestNumbers.get(c.link) ?? ++next });
+    shown.set(c.n, byLink.get(key));
   });
-  const sources = (data.citations || []).map((c) => `
-    <li><span class="cite-num">${esc(c.n)}</span>
-      <a href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener noreferrer">${esc(c.title)}</a>
-      <span class="muted"> · ${esc(c.source || "unknown source")}</span></li>`).join("");
+
+  const text = esc(data.answer).replace(/(?:\[\d+\]\s*)*\[\d+\]/g, (group) => {
+    const sources = new Set(group.match(/\d+/g).map((n) => shown.get(Number(n))).filter(Boolean));
+    return [...sources].map((c) => externalLink(c.link, c.shown, "cite")).join(" ");
+  });
+  const list = [...byLink.values()].map((c) => `
+    <li><span class="cite">${esc(c.shown)}</span><span>${externalLink(c.link, c.title)} · ${esc(c.source || "unknown source")}</span></li>`).join("");
   $("#ask-result").innerHTML = `<p class="answer">${text}</p>
-    ${sources ? `<ol class="answer-sources">${sources}</ol>` : ""}
-    <p class="muted small">${esc(formatLatency(data.latency_ms, data.cached))}</p>`;
+    ${list ? `<ol class="answer-sources">${list}</ol>` : ""}
+    <p class="quiet">${esc(formatLatency(data.latency_ms, data.cached))}</p>`;
 }
 
-$("#ask-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const question = $("#question").value.trim();
-  if (question.length < 3 || $("#ask-submit").disabled) return;
+async function ask(question) {
+  const topic = currentTopic;
   $("#ask-submit").disabled = true;
-  $("#ask-result").innerHTML = `<p class="muted">Searching the indexed articles…</p>`;
+  $("#ask-result").innerHTML = '<p class="quiet">Searching the indexed articles</p>';
+  let answer = null;
+  let problem = "Can't reach the gateway.";
   try {
     const res = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, topic: currentTopic }),
+      body: JSON.stringify({ question, topic }),
     });
     const data = await res.json().catch(() => ({}));
-    if (res.ok) renderAnswer(data);
-    else $("#ask-result").innerHTML = `<p class="error-text">${esc(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`)}</p>`;
+    if (res.ok) answer = data;
+    else problem = typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`;
   } catch {
-    $("#ask-result").innerHTML = `<p class="error-text">Can't reach the gateway.</p>`;
+    // keep the "can't reach" message
   }
   $("#ask-submit").disabled = false;
-});
+  if (topic !== currentTopic) return; // another digest was requested meanwhile
+  if (answer) renderAnswer(answer);
+  else $("#ask-result").innerHTML = `<p class="error-text">${esc(problem)}</p>`;
+}
 
 /* ---------- Wiring ---------- */
 
-$("#search-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const topic = $("#topic").value.trim();
-  if (topic.length >= 2 && !$("#submit").disabled) getDigest(topic);
+["hero", "top"].forEach((name) => {
+  $(`#${name}-form`).addEventListener("submit", (event) => {
+    event.preventDefault();
+    const topic = $(`#${name}-topic`).value.trim();
+    if (topic.length >= 2) getDigest(topic);
+  });
 });
 
-$("#suggestions").addEventListener("click", (event) => {
-  const chip = event.target.closest(".chip");
-  if (!chip || $("#submit").disabled) return;
-  $("#topic").value = chip.textContent;
-  getDigest(chip.textContent);
+$("#topics").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) getDigest(button.textContent);
+});
+
+$("#ask-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = $("#question").value.trim();
+  if (question.length >= 3 && !$("#ask-submit").disabled) ask(question);
+});
+
+document.addEventListener("click", (event) => {
+  const toggle = event.target.closest("[data-passage]");
+  if (toggle) {
+    const passage = document.getElementById(toggle.dataset.passage);
+    passage.hidden = !passage.hidden;
+    toggle.setAttribute("aria-expanded", String(!passage.hidden));
+    toggle.textContent = passage.hidden ? "Show passage" : "Hide passage";
+  }
+  if (event.target.closest("#retry")) getDigest($("#top-topic").value);
+  if (event.target.closest("#status-button")) toggleStatus($("#status-list").hidden);
+  else if (!event.target.closest("#status-list")) toggleStatus(false);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") toggleStatus(false);
 });
 
 refreshHealth();

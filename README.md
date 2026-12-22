@@ -461,10 +461,10 @@ the other member's services work.
 ## Demo script (5 minutes)
 
 1. **Architecture (1 min, Krish):** walk through the diagram and the services.
-2. **Startup (30 s, Ronit):** run `docker compose up`, then open http://localhost:8105. The System
-   dots in the top-right corner show every service and the model provider are up.
+2. **Startup (30 s, Ronit):** run `docker compose up`, then open http://localhost:8105. The status line
+   in the top-right corner says all services are up; click it to see each one and the model provider.
 3. **Live queries on the web page (2.5 min, Krish):** click *electric vehicles* or *climate change*.
-   Point out the highlighted phrases, the sentiment bar and "How the agent worked" (each tool chosen
-   by the agent). Click the same topic again to show "0 ms (from cache)".
+   Point out the underlined phrases, the mood line, the source beside each point and "How it was made"
+   (each tool chosen by the agent). Ask for the same topic again to show "from cache".
 4. **Failure case and tests (1 min, Ronit):** type a nonsense topic to show the graceful message, then
    show the Postman collection run (48/48 assertions passed).
