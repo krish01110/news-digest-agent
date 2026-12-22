@@ -40,59 +40,29 @@
           </label>
           <button type="submit" class="button">Get digest</button>
         </form>
-        <div class="topics" id="topics">
-          <button type="button">electric vehicles</button>
-          <button type="button">ISRO</button>
-          <button type="button">climate change</button>
-          <button type="button">stock market</button>
-          <button type="button">cybersecurity</button>
+        <div class="trending">
+          <h2 id="topics-title">Trending now</h2>
+          <div class="topics" id="topics" aria-labelledby="topics-title" role="group"></div>
         </div>
       </div>
 
-      <ol class="how">
-        <li><b>Read the headlines</b><span>Up to 10 from live news feeds</span></li>
-        <li><b>Retrieve passages</b><span>From the articles themselves</span></li>
-        <li><b>Write five points</b><span>Each one cites a passage</span></li>
-        <li><b>Mark the mood</b><span>With the words that show it</span></li>
-      </ol>
-
-      <figure class="example">
-        <figcaption>From an electric vehicles digest, 22 December 2026</figcaption>
-        <div class="point">
-          <div class="claim">
-            <span class="num">1</span>
-            <div>
-              <p>Denmark has <span class="phrase positive">reached its 2030 electric car target three years early</span>, with pure electric cars on its roads numbering around 777,000</p>
-              <span class="mood-name"><span class="dot positive"></span>Positive</span>
-            </div>
-          </div>
-          <aside class="source" aria-label="Source for the example point">
-            <div class="source-head"><span class="cite">1</span><b>electrive.com</b></div>
-            <span class="source-title">Denmark reaches 2030 electric car target three years early</span>
-            <span class="source-meta">Full article · similarity 0.70</span>
-          </aside>
-        </div>
-      </figure>
+      <div class="recent" id="recent" hidden>
+        <h2>Your recent digests</h2>
+        <ul id="recent-list"></ul>
+      </div>
     </section>
 
     <section id="working" hidden>
-      <div class="title">
+      <div class="title run-title">
         <h1 id="working-topic"></h1>
-        <p>Reading the news · <span id="elapsed">0</span> s so far · a new topic usually takes 20 to 80 s</p>
+        <p class="clock" aria-hidden="true"><span id="elapsed">0.0</span> s</p>
       </div>
-      <div class="progress">
-        <ol>
-          <li><b>Read the headlines</b><span>news-service</span></li>
-          <li><b>Retrieve passages</b><span>rag-service</span></li>
-          <li><b>Write five points</b><span>summarizer-service</span></li>
-          <li><b>Mark the mood</b><span>sentiment-service</span></li>
-        </ol>
-        <p>The page hears back when all four are done. A topic asked in the last 5 minutes comes back at once</p>
-      </div>
-      <div class="ghost" aria-hidden="true">
-        <div class="point"><div class="claim"><i></i><i></i></div><div class="source"><i></i><i></i></div></div>
-        <div class="point"><div class="claim"><i></i><i></i></div><div class="source"><i></i><i></i></div></div>
-        <div class="point"><div class="claim"><i></i><i></i></div><div class="source"><i></i><i></i></div></div>
+      <p class="phase" id="phase" role="status"></p>
+      <div class="map-slot" data-slot="working"></div>
+      <div id="draft"></div>
+      <div class="feed" id="feed" hidden>
+        <h2 id="feed-title"></h2>
+        <ol id="feed-list"></ol>
       </div>
     </section>
 
@@ -104,9 +74,9 @@
         <p id="result-meta"></p>
       </div>
       <div class="mood-line" id="mood-line" role="group"></div>
+      <div class="filters" id="filters" role="group" aria-label="Show points by mood"></div>
       <p class="ungrounded" id="ungrounded" hidden>Written from headlines only. Retrieval was unavailable for this run, so no point cites a source</p>
       <div id="points"></div>
-      <div class="also" id="also" hidden></div>
 
       <section class="ask">
         <h2>Ask about these articles</h2>
@@ -116,24 +86,53 @@
           </label>
           <button type="submit" class="button accent" id="ask-submit">Ask</button>
         </form>
-        <div id="ask-result" aria-live="polite"></div>
+        <div class="topics" id="ask-ideas"></div>
+        <ol class="thread" id="thread" aria-live="polite"></ol>
       </section>
 
+      <div class="also" id="also" hidden></div>
+
       <div class="behind">
-        <section>
-          <h2>How it was made</h2>
-          <ol class="steps" id="steps"></ol>
-        </section>
-        <section>
-          <h2 id="headline-title">The headlines it read</h2>
-          <ol class="headlines" id="headlines"></ol>
-        </section>
+        <h2 class="section-title" id="headline-title">The headlines it read</h2>
+        <ol class="headlines" id="headlines"></ol>
       </div>
     </section>
   </main>
 
-  <footer class="wrap footer"><p>Page → gateway → agent → news, rag, summarizer and sentiment services, with Qdrant, Redis and Gemini (or OpenAI, or a local Ollama)</p></footer>
+  <footer class="wrap footer">
+    <div class="footer-row">
+      <p>Built with FastAPI, LangChain, Qdrant, Redis and Docker</p>
+      <div class="footer-links">
+        <button type="button" class="quiet-button" id="system-button" aria-haspopup="dialog"><span class="dot" id="system-dot"></span>Live system</button>
+        <a class="quiet-button" href="https://github.com/krish01110/news-digest-agent" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </div>
+    </div>
+  </footer>
 
+  <dialog class="system" id="system" aria-labelledby="map-title">
+    <button type="button" class="close" id="system-close" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="map-slot" data-slot="system">
+  <section class="map" id="map" aria-label="Service map">
+    <div class="map-head"><h2 id="map-title">Live system</h2><p id="map-note"></p></div>
+    <div class="map-body" id="map-body">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+      <div class="node" data-node="gateway"><b><span class="dot"></span><span class="node-name">Gateway</span></b><span class="caption" data-role="Routes, limits, caches">Routes, limits, caches</span><span class="node-time"></span></div>
+      <div class="node" data-node="redis"><b><span class="dot"></span><span class="node-name">Redis</span></b><span class="caption" data-role="Remembers recent digests">Remembers recent digests</span><span class="node-time"></span></div>
+      <div class="node" data-node="agent"><b><span class="dot"></span><span class="node-name">Agent</span></b><span class="caption" data-role="Decides which tool to call">Decides which tool to call</span><span class="node-time"></span></div>
+      <div class="node" data-node="model"><b><span class="dot"></span><span class="node-name">Gemini</span></b><span class="caption" data-role="The language model">The language model</span><span class="node-time"></span></div>
+      <div class="node" data-node="news"><b><span class="dot"></span><span class="node-name">News</span></b><span class="caption" data-role="Reads live feeds">Reads live feeds</span><span class="node-time"></span></div>
+      <div class="node" data-node="rag"><b><span class="dot"></span><span class="node-name">RAG</span></b><span class="caption" data-role="Searches article text in Qdrant">Searches article text in Qdrant</span><span class="node-time"></span></div>
+      <div class="node" data-node="summarizer"><b><span class="dot"></span><span class="node-name">Summarizer</span></b><span class="caption" data-role="Writes cited points">Writes cited points</span><span class="node-time"></span></div>
+      <div class="node" data-node="sentiment"><b><span class="dot"></span><span class="node-name">Sentiment</span></b><span class="caption" data-role="Marks the mood">Marks the mood</span><span class="node-time"></span></div>
+    </div>
+    <ol class="trace" id="trace" hidden></ol>
+  </section>
+    </div>
+  </dialog>
+
+  <script src="map.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

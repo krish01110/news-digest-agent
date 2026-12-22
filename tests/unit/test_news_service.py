@@ -1,4 +1,7 @@
+import sys
+
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -104,3 +107,61 @@ def test_news_endpoint_validates_topic(news):
     assert client.get("/news", params={"topic": "a"}).status_code == 422
     assert client.get("/news").status_code == 422
     assert client.get("/health").json() == {"status": "ok", "service": "news-service"}
+
+
+def story(*headlines):
+    return {"summary": "<ol>" + "".join(f'<li><a href="https://x">{h}</a>&nbsp;<font>Src</font></li>' for h in headlines) + "</ol>"}
+
+
+COURT = story("Supreme Court gets two new judges", "Two judges sworn in at Supreme Court", "Supreme Court: full strength of 38")
+KUWAIT = story("Kuwait condemns attack", "Attack on site in Kuwait", "What Kuwait said")
+UNRELATED = story("Rain in Kerala", "Gold hits a record", "Cricket squad named")
+
+
+@pytest.fixture
+def trends(news):
+    main, _ = news
+    module = sys.modules["app.trending"]
+    module._cache = None
+    return main, module
+
+
+def test_topic_is_the_phrase_outlets_share(trends):
+    _, t = trends
+    assert t.story_topic(["Supreme Court gets judges", "Judges join Supreme Court", "SUPREME COURT at full strength"]) == "Supreme Court"
+    assert t.story_topic(["Ursid Meteor Shower tonight", "See the Ursid Meteor Shower", "Ursid Meteor Shower: best time"]) == "Ursid Meteor Shower"
+
+
+def test_topics_put_phrases_first_and_skip_stories_with_nothing_in_common(trends):
+    _, t = trends
+    out = t.topics_from([KUWAIT, UNRELATED, COURT, COURT], 10)
+    assert [o["topic"] for o in out] == ["Supreme Court", "Kuwait"]
+    assert out[0]["headline"] == "Supreme Court gets two new judges"
+
+    phrases = [story(*[f"{name} Dragon lands"] * 3) for name in "Aaa Bbb Ccc Ddd Eee Fff Ggg Hhh Iii Jjj".split()]
+    assert "Kuwait" not in [o["topic"] for o in t.topics_from([KUWAIT, *phrases], 15)]
+
+
+def test_trending_is_cached_and_survives_a_feed_outage(trends, monkeypatch):
+    main, t = trends
+    item = f"<item><title>x</title><description><![CDATA[{COURT['summary']}]]></description></item>"
+    feed = f'<?xml version="1.0"?><rss version="2.0"><channel>{item}</channel></rss>'.encode()
+    calls, state = [], {"down": False}
+
+    def get(url, **kw):
+        calls.append(url)
+        if state["down"]:
+            raise httpx.ConnectError("offline")
+        return httpx.Response(200, content=feed, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(t.httpx, "get", get)
+    client = TestClient(main.app)
+    expected = [{"topic": "Supreme Court", "headline": "Supreme Court gets two new judges"}]
+    assert client.get("/trending").json() == expected
+    assert client.get("/trending").json() == expected and len(calls) == 1
+
+    state["down"] = True
+    t._cache = (0, t._cache[1])  # expired
+    assert client.get("/trending").json() == expected
+    t._cache = None
+    assert client.get("/trending").status_code == 502

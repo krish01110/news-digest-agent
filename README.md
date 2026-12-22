@@ -48,7 +48,7 @@ flowchart LR
 | Service | Port | Responsibility | Key endpoint |
 |---|---|---|---|
 | `frontend` | 8105 | Web page for the demo (nginx); forwards `/api/*` to the gateway | `GET /` |
-| `gateway` | 8100 | Single entry point, Redis caching, per-IP rate limiting, aggregated health | `POST /api/digest`, `POST /api/ask`, `GET /api/health` |
+| `gateway` | 8100 | Single entry point, Redis caching, per-IP rate limiting, aggregated health | `POST /api/digest`, `POST /api/digest/stream`, `POST /api/ask`, `GET /api/trending`, `GET /api/health` |
 | `agent-service` | 8101 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
 | `news-service` | 8102 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
 | `rag-service` | 8106 | Indexes articles in Qdrant (extract, chunk, embed), retrieves passages, answers questions with citations | `POST /ingest`, `/search`, `/ask` |
@@ -125,6 +125,10 @@ docker compose up --build
 ```
 
 Then open **http://localhost:8105** for the web page, or http://localhost:8100/docs for the API.
+The page follows each run live: `POST /api/digest/stream` sends every agent step as Server-Sent Events
+(`step_started`, `step_finished` with partial results, then `result` or `error`).
+The suggested topics come from `GET /api/trending`: the phrases several outlets share in today's top
+Google News stories, found without a model call and refreshed every 10 minutes.
 The web page needs Docker Compose (nginx serves it and forwards `/api/*` to the gateway).
 
 ### Option B: run locally without Docker
@@ -463,8 +467,8 @@ the other member's services work.
 1. **Architecture (1 min, Krish):** walk through the diagram and the services.
 2. **Startup (30 s, Ronit):** run `docker compose up`, then open http://localhost:8105. The status line
    in the top-right corner says all services are up; click it to see each one and the model provider.
-3. **Live queries on the web page (2.5 min, Krish):** click *electric vehicles* or *climate change*.
-   Point out the underlined phrases, the mood line, the source beside each point and "How it was made"
-   (each tool chosen by the agent). Ask for the same topic again to show "from cache".
+3. **Live queries on the web page (2.5 min, Krish):** click a trending topic.
+   Watch the service map light up as the agent calls each tool, then point out the highlighted phrases,
+   the source beside each point and the timings behind the Live system button. Ask for the same topic again to show "from cache".
 4. **Failure case and tests (1 min, Ronit):** type a nonsense topic to show the graceful message, then
    show the Postman collection run (48/48 assertions passed).

@@ -13,6 +13,8 @@ the response says which steps were chosen by the agent and which by the fallback
 """
 import logging
 import os
+import time
+from collections.abc import Callable
 
 import httpx
 from langchain.agents import create_agent
@@ -41,23 +43,41 @@ After tag_sentiment succeeds, reply with the single word DONE."""
 NO_NEWS_MESSAGE = "I couldn't find any recent news on that topic. Try a broader or different keyword."
 
 
-def run_digest(topic: str) -> dict:
+def run_digest(topic: str, emit: Callable[[dict], None] | None = None) -> dict:
+    """Build a digest. `emit`, if given, receives an event when each step starts and finishes."""
+    run_started = time.perf_counter()
+    step_started: dict[str, float] = {}
     state: dict = {
         "caller": "agent", "fetched": False, "retrieved": False, "headlines": [], "passages": [],
         "bullets": [], "citations": [], "grounded": False, "sentiment": None, "steps": [],
     }
 
-    def record(tool_name: str, detail: str) -> None:
-        state["steps"].append({"tool": tool_name, "called_by": state["caller"], "detail": detail})
-        log.info("[%s] %s: %s", state["caller"], tool_name, detail)
+    def begin(tool_name: str) -> None:
+        step_started[tool_name] = time.perf_counter()
+        if emit:
+            emit({"type": "step_started", "tool": tool_name, "called_by": state["caller"]})
+
+    def record(tool_name: str, detail: str, **data) -> None:
+        """Log a finished step with its timing; `data` is the partial result sent to a live client."""
+        started = step_started[tool_name]
+        step = {
+            "tool": tool_name, "called_by": state["caller"], "detail": detail,
+            "started_ms": round((started - run_started) * 1000),
+            "ms": round((time.perf_counter() - started) * 1000),
+        }
+        state["steps"].append(step)
+        log.info("[%s] %s: %s (%d ms)", state["caller"], tool_name, detail, step["ms"])
+        if emit:
+            emit({"type": "step_finished", **step, **data})
 
     def fetch_news(topic: str) -> str:
         """Fetch the latest news headlines about a topic. Always call this first."""
+        begin("fetch_news")
         r = httpx.get(f"{NEWS_URL}/news", params={"topic": topic, "limit": NEWS_LIMIT}, timeout=20)
         r.raise_for_status()
         state["headlines"] = r.json()
         state["fetched"] = True
-        record("fetch_news", f"topic={topic!r}, {len(state['headlines'])} headlines")
+        record("fetch_news", f"topic={topic!r}, {len(state['headlines'])} headlines", headlines=state["headlines"])
         if not state["headlines"]:
             return "No headlines found for this topic."
         return f"Fetched {len(state['headlines'])} headlines. Next, call retrieve_context."
@@ -66,6 +86,7 @@ def run_digest(topic: str) -> dict:
         """Index the fetched articles in the vector database and retrieve the most relevant passages. Call after fetch_news."""
         if not state["headlines"]:
             return "No headlines yet. Call fetch_news first."
+        begin("retrieve_context")
         state["retrieved"] = True
         try:
             r = httpx.post(f"{RAG_URL}/ingest", json={"topic": topic, "limit": NEWS_LIMIT}, timeout=240)
@@ -86,13 +107,14 @@ def run_digest(topic: str) -> dict:
                 except ValueError:
                     pass
             log.warning("RAG unavailable, using headlines only: %s", reason)
-            record("retrieve_context", f"unavailable ({reason[:160]}); using headlines only")
+            record("retrieve_context", f"unavailable ({reason[:160]}); using headlines only", passages=[])
             return "Retrieval unavailable. Next, call summarize_headlines."
         full = sum(1 for p in state["passages"] if p.get("content_type") == "full_text")
         record(
             "retrieve_context",
             f"{len(state['passages'])} passages ({full} from full article text), "
             f"{ingested['chunks_stored']} new chunks indexed",
+            passages=_passages(state),
         )
         return f"Retrieved {len(state['passages'])} passages. Next, call summarize_headlines."
 
@@ -100,6 +122,7 @@ def run_digest(topic: str) -> dict:
         """Summarize the retrieved passages (or headlines) into a 5-bullet digest. Call after retrieve_context."""
         if not state["headlines"]:
             return "No headlines yet. Call fetch_news first."
+        begin("summarize_headlines")
         payload = {
             "topic": topic,
             # Include the source so the model has context (e.g. which country/region).
@@ -122,6 +145,7 @@ def run_digest(topic: str) -> dict:
             "summarize_headlines",
             f"{len(state['bullets'])} bullets"
             + (f", {cited} cited to retrieved passages" if state["grounded"] else " (from headlines)"),
+            points=[{"bullet": b, "citations": _citations(state, i)} for i, b in enumerate(state["bullets"])],
         )
         return "Digest written. Next, call tag_sentiment."
 
@@ -129,6 +153,7 @@ def run_digest(topic: str) -> dict:
         """Tag each digest bullet as positive, neutral or negative. Call after summarize_headlines."""
         if not state["bullets"]:
             return "No digest yet. Call summarize_headlines first."
+        begin("tag_sentiment")
         r = httpx.post(f"{SENTIMENT_URL}/sentiment", json={"texts": state["bullets"]}, timeout=180)
         r.raise_for_status()
         state["sentiment"] = r.json()
@@ -184,6 +209,22 @@ def _citations(state: dict, bullet_index: int) -> list[dict]:
     ]
 
 
+def _passages(state: dict) -> list[dict]:
+    """Retrieved passages as shown to the user: numbered from 1, long text trimmed."""
+    return [
+        {
+            "n": i,
+            "title": p.get("title"),
+            "source": p.get("source"),
+            "link": p.get("link"),
+            "content_type": p.get("content_type"),
+            "score": p.get("score"),
+            "text": p["text"] if len(p["text"]) <= 300 else p["text"][:300].rsplit(" ", 1)[0] + "\u2026",
+        }
+        for i, p in enumerate(state["passages"], 1)
+    ]
+
+
 def _response(topic: str, state: dict, message: str) -> dict:
     callers = {s["called_by"] for s in state["steps"]}
     mode = "agent" if callers == {"agent"} else "fallback" if callers == {"fallback"} else "agent+fallback"
@@ -203,18 +244,7 @@ def _response(topic: str, state: dict, message: str) -> dict:
             for i, r in enumerate(sentiment["results"])
         ],
         "grounded": state["grounded"],
-        "passages": [
-            {
-                "n": i,
-                "title": p.get("title"),
-                "source": p.get("source"),
-                "link": p.get("link"),
-                "content_type": p.get("content_type"),
-                "score": p.get("score"),
-                "text": p["text"] if len(p["text"]) <= 300 else p["text"][:300].rsplit(" ", 1)[0] + "\u2026",
-            }
-            for i, p in enumerate(state["passages"], 1)
-        ],
+        "passages": _passages(state),
         "headlines": state["headlines"],
         "steps": state["steps"],
     }
