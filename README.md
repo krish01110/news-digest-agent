@@ -48,11 +48,11 @@ flowchart LR
 | Service | Port | Responsibility | Key endpoint |
 |---|---|---|---|
 | `frontend` | 8105 | Web page for the demo (nginx); forwards `/api/*` to the gateway | `GET /` |
-| `gateway` | 8100 | Single entry point, Redis caching, per-IP rate limiting, aggregated health | `POST /api/digest`, `POST /api/digest/stream`, `POST /api/ask`, `GET /api/trending`, `GET /api/health` |
+| `gateway` | 8100 | Single entry point, Redis caching, per-IP rate limiting, aggregated health | `POST /api/digest`, `POST /api/digest/stream`, `POST /api/ask`, `GET /api/trending`, `POST /api/translate`, `GET /api/health` |
 | `agent-service` | 8101 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
 | `news-service` | 8102 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
 | `rag-service` | 8106 | Indexes articles in Qdrant (extract, chunk, embed), retrieves passages, answers questions with citations | `POST /ingest`, `/search`, `/ask` |
-| `summarizer-service` | 8103 | SLM turns the retrieved passages into a 5-bullet digest with citations (no invented facts) | `POST /summarize` |
+| `summarizer-service` | 8103 | SLM turns the retrieved passages into a 5-bullet digest with citations (no invented facts), and translates finished text into Hindi | `POST /summarize`, `/translate` |
 | `sentiment-service` | 8104 | SLM tags each bullet's sentiment with a supporting phrase | `POST /sentiment` |
 | `qdrant` | 6333 | Vector database (stores article chunks and their embeddings on a Docker volume) | |
 | `redis` | – | Shared response cache and rate-limit counters, so gateway replicas agree | |
@@ -129,6 +129,9 @@ The page follows each run live: `POST /api/digest/stream` sends every agent step
 (`step_started`, `step_finished` with partial results, then `result` or `error`).
 The suggested topics come from `GET /api/trending`: the phrases several outlets share in today's top
 Google News stories, found without a model call and refreshed every 10 minutes.
+The page has a dark mode and a Hindi version. Digests are always written, cited and mood-checked in English;
+`POST /api/translate` then translates the finished text in one model call, rejects any translation that loses
+a `[n]` citation, and caches each text for a day.
 The web page needs Docker Compose (nginx serves it and forwards `/api/*` to the gateway).
 
 ### Option B: run locally without Docker

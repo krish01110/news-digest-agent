@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
@@ -65,3 +66,36 @@ def test_removing_markers_leaves_clean_punctuation(summarizer):
     assert tidy("Is it over?") == "Is it over?"
     bullets, _ = summarizer.split_citations(["Battery costs hold back adoption, [1]."], [summarizer.Passage(text="battery costs adoption")])
     assert bullets == ["Battery costs hold back adoption."]
+
+
+def test_translation_keeps_citations_and_the_marked_phrase(summarizer, monkeypatch):
+    reply = json.dumps({"1": "बिक्री <m>तेज़ी से बढ़ी</m>", "2": "लागत घटी [2][1]"})
+    monkeypatch.setattr(summarizer, "get_chat_model", fake_llm(f"```json\n{reply}\n```"))
+    r = TestClient(summarizer.app).post(
+        "/translate", json={"texts": ["Sales <m>rose fast</m>", "Costs fell [1][2]"]})
+    assert r.json()["texts"] == ["बिक्री <m>तेज़ी से बढ़ी</m>", "लागत घटी [2][1]"]
+
+
+def test_translation_that_loses_a_citation_is_rejected(summarizer, monkeypatch):
+    reply = json.dumps({"1": "लागत घटी", "2": "बिक्री <m>बढ़ी", "3": ""})
+    monkeypatch.setattr(summarizer, "get_chat_model", fake_llm(reply))
+    r = TestClient(summarizer.app).post(
+        "/translate", json={"texts": ["Costs fell [1]", "Sales <m>rose</m>", "x", "missing"]})
+    assert r.json()["texts"] == [None, "बिक्री बढ़ी", None, None]
+
+
+def test_translation_drops_a_citation_the_source_never_had(summarizer, monkeypatch):
+    monkeypatch.setattr(summarizer, "get_chat_model", fake_llm(json.dumps({"1": "बिक्री <m>बढ़ी</m> [2]।"})))
+    r = TestClient(summarizer.app).post("/translate", json={"texts": ["Sales <m>rose</m>."]})
+    assert r.json()["texts"] == ["बिक्री <m>बढ़ी</m>।"]
+    assert "citation" not in summarizer.build_prompt(["Sales rose"], "hi")
+    assert "citation" in summarizer.build_prompt(["Sales rose [1]"], "hi")
+
+
+def test_translate_reports_bad_replies_and_bad_requests(summarizer, monkeypatch):
+    client = TestClient(summarizer.app)
+    for reply in ("Sorry, no.", "{broken}"):
+        monkeypatch.setattr(summarizer, "get_chat_model", fake_llm(reply))
+        assert client.post("/translate", json={"texts": ["a"]}).status_code == 502
+    assert client.post("/translate", json={"texts": []}).status_code == 422
+    assert client.post("/translate", json={"texts": ["a"], "language": "xx"}).status_code == 422

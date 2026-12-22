@@ -22,8 +22,29 @@
   --desk-secondary: #c9bfae;
   --signal: #9cc4ea;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --serif: "Newsreader", Georgia, serif;
-  --sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --shadow: rgba(31, 27, 22, 0.1);
+  --serif: "Newsreader", "Noto Serif Devanagari", Georgia, serif;
+  --sans: "Instrument Sans", "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif;
+}
+
+/* The same desk with the lights down. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #161513;
+  --card: #1f1e1b;
+  --raised: #2a2825;
+  --line: rgba(253, 251, 247, 0.12);
+  --ink: #f1ede4;
+  --secondary: #c7c0b3;
+  --muted: #a19a8d;
+  --accent: #9cc4ea;
+  --positive: #5fb58a;
+  --neutral: #6a645a;
+  --neutral-line: #a19a8d;
+  --negative: #e5786a;
+  --desk: #1f1e1b;
+  --desk-raised: #2a2825;
+  --shadow: rgba(0, 0, 0, 0.4);
 }
 
 * { box-sizing: border-box; }
@@ -60,9 +81,16 @@ input:focus { outline: 0; }
 .top-search { display: flex; flex: 1 1 280px; max-width: 440px; gap: 8px; }
 .top-search .field, .top-search .button { height: 36px; font-size: 14px; }
 .top-search .button { padding: 0 16px; }
-.status { position: relative; }
+.bar-tools { display: flex; align-items: center; gap: 8px; }
+.tool { display: inline-flex; align-items: center; justify-content: center; height: 36px; min-width: 76px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 14px; }
+.tool.square { min-width: 0; width: 36px; padding: 0; }
+.tool:hover:not(:disabled) { background: var(--raised); }
+.tool:disabled { opacity: 0.5; cursor: default; }
+.sun, [data-theme="dark"] .moon { display: none; }
+[data-theme="dark"] .sun { display: block; }
+.status { position: relative; margin-right: 8px; }
 .status-button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px; border: 0; background: none; color: var(--secondary); font-size: 14px; }
-.status-list { position: absolute; top: 44px; right: 0; z-index: 2; width: 224px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 8px 24px rgba(31, 27, 22, 0.1); font-size: 14px; }
+.status-list { position: absolute; top: 44px; right: 0; z-index: 2; width: 224px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 8px 24px var(--shadow); font-size: 14px; }
 .status-list li { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 .status-list span:last-child { margin-left: auto; color: var(--muted); font-size: 13px; }
 
@@ -74,7 +102,7 @@ input:focus { outline: 0; }
 .hero-search .button { height: 52px; }
 .trending h2 { color: var(--muted); font: 500 13px var(--sans); }
 .trending .topics { min-height: 44px; } /* holds the space while they load */
-.trending .topics button { animation: rise 420ms var(--ease) both; animation-delay: var(--delay, 0ms); }
+.topics button.enter { animation: rise 420ms var(--ease) both; animation-delay: var(--delay, 0ms); }
 .topics { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .topics button { height: 44px; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 .recent { margin-top: 56px; }
@@ -93,7 +121,7 @@ input:focus { outline: 0; }
 
 /* Service map: the one dark, moving thing on the page. Every movement is a real event. */
 .map-slot:not(:empty) { margin-top: 40px; }
-.map { padding: 20px clamp(16px, 3vw, 32px) clamp(20px, 3vw, 32px); border-radius: 20px; background: var(--desk); color: var(--desk-text); }
+.map { border: 1px solid transparent; padding: 20px clamp(16px, 3vw, 32px) clamp(20px, 3vw, 32px); border-radius: 20px; background: var(--desk); color: var(--desk-text); }
 .map-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 20px; }
 .map-head h2 { font: 500 20px/1.3 var(--serif); }
 .map-head p { color: var(--desk-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -164,6 +192,7 @@ input:focus { outline: 0; }
 .mood-line a.positive::before { background: var(--positive); }
 .mood-line a.negative::before { background: var(--negative); }
 .ungrounded { margin-bottom: 24px; color: var(--secondary); }
+.ungrounded .text-button { margin-left: 8px; font-size: inherit; }
 
 .mood-line a::before { transform-origin: left; animation: grow 600ms var(--ease) both; animation-delay: var(--delay, 0ms); }
 .mood-line a:hover { color: var(--ink); }
@@ -183,6 +212,7 @@ input:focus { outline: 0; }
 .point:target .num { color: var(--accent); }
 /* The phrase that decided the mood, marked the way an editor would with a highlighter. */
 .phrase { --mark: var(--neutral-line); padding-block: 2px; background: linear-gradient(var(--mark), var(--mark)) 0 100% / 100% 2px no-repeat, linear-gradient(color-mix(in srgb, var(--mark) 16%, transparent) 0 0) 0 0 / 100% 100% no-repeat; animation: mark 900ms var(--ease) both; animation-delay: calc(var(--delay, 0ms) + 300ms); }
+#result.settled :is(.phrase, .meter i), #result.settled .mood-line a::before { animation: none; }
 .phrase.positive { --mark: var(--positive); }
 .phrase.negative { --mark: var(--negative); }
 @keyframes mark { from { background-size: 0 2px, 0 100%; } }
@@ -208,13 +238,14 @@ a.source-title:hover { text-decoration: underline; }
 .ask form { display: flex; flex-wrap: wrap; gap: 8px; max-width: 720px; }
 .ask .field { flex: 1 1 260px; }
 .thread { display: flex; flex-direction: column; }
-.thread li.turn { padding-block: 20px; border-top: 1px solid var(--line); animation: rise 420ms var(--ease) both; }
+.thread li.turn { padding-block: 20px; border-top: 1px solid var(--line); }
+.thread li.enter { animation: rise 420ms var(--ease) both; }
 .thread li.turn:last-child { padding-bottom: 0; }
 .question { margin-bottom: 8px; color: var(--secondary); font-weight: 500; }
 .ask .topics { margin-top: -8px; }
 .ask .topics:empty { display: none; }
 .ask .topics button { height: 36px; font-size: 14px; text-align: left; }
-.answer { max-width: 720px; font: 400 20px/1.55 var(--serif); animation: rise 420ms var(--ease) both; }
+.answer { max-width: 720px; font: 400 20px/1.55 var(--serif); }
 .answer .cite { vertical-align: 2px; }
 .answer-sources { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .answer-sources li { display: flex; gap: 8px; align-items: baseline; }
@@ -251,6 +282,15 @@ a.source-title:hover { text-decoration: underline; }
 .close { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--desk-secondary); }
 .close:hover { background: var(--desk-raised); color: var(--desk-text); }
 .close:focus-visible { outline-color: var(--signal); }
+[data-theme="dark"] .map-slot:not([data-slot="system"]) .map, [data-theme="dark"] .system { border: 1px solid var(--desk-line); }
+[data-theme="dark"] .system::backdrop { background: rgba(0, 0, 0, 0.6); }
+
+/* Devanagari stands taller than Latin and must not be tracked tight */
+[lang="hi"] .hero h1 { font-size: clamp(34px, 5.8vw, 68px); line-height: 1.3; letter-spacing: 0; }
+[lang="hi"] .title h1 { line-height: 1.35; letter-spacing: 0; }
+[lang="hi"] .claim p, [lang="hi"] .answer { font-size: clamp(18px, 2.1vw, 21px); line-height: 1.7; }
+[lang="hi"] .num { line-height: 36px; }
+[lang="hi"] .headlines a, [lang="hi"] .feed .headline { line-height: 24px; }
 
 @media (max-width: 820px) {
   .point > .source { padding-left: 36px; }
@@ -258,6 +298,12 @@ a.source-title:hover { text-decoration: underline; }
 }
 @media (max-width: 600px) {
   .wordmark { font-size: 28px; }
+  .bar-row { column-gap: 12px; }
+  .status { margin-right: 0; }
+  #status-text { display: none; } /* the dot stays, and the list opens from it */
+  .status-button { justify-content: center; width: 36px; }
+  .status-list { right: auto; left: 50%; transform: translateX(-50%); }
+  .tool { min-width: 68px; }
   .top-search { order: 3; flex-basis: 100%; max-width: none; }
   .hero-search .field { flex-basis: 100%; }
   .hero-search .button { flex: 1; }

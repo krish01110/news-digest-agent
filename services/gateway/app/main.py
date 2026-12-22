@@ -1,9 +1,11 @@
 """gateway: the single public entry point. Routes requests, caches responses, rate-limits, aggregates health."""
 import asyncio
+import hashlib
 import json
 import os
 import time
 from collections.abc import AsyncIterator
+from typing import Annotated, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -33,6 +35,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
 API_KEYS = {name: (os.getenv(f"{name.upper()}_API_KEY") or "").strip() for name in ("gemini", "openai")}
 PROVIDER_CHECK_SECONDS = 60  # reuse a successful check, so page refreshes don't call the provider each time
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "300"))
+TRANSLATION_TTL = 24 * 3600  # the translation of a text does not go stale
 RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))  # per client IP; 0 turns it off
 
 cache = Cache()
@@ -46,6 +49,11 @@ class DigestRequest(BaseModel):
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=3, max_length=300, examples=["What is holding back EV adoption?"])
     topic: str | None = Field(None, max_length=100, examples=["electric vehicles"])
+
+
+class TranslateRequest(BaseModel):
+    texts: list[Annotated[str, Field(min_length=1, max_length=4000)]] = Field(min_length=1, max_length=40)
+    language: Literal["hi"] = "hi"
 
 
 def client_ip(request: Request) -> str:
@@ -190,6 +198,29 @@ async def ask(req: AskRequest, request: Request):
     if data.get("citations"):
         await cache.set(key, data, CACHE_TTL)
     return {**data, "cached": False}
+
+
+@app.post("/api/translate")
+async def translate(req: TranslateRequest, request: Request):
+    """Translate digest text. Each text is cached on its own, so only new ones reach the model."""
+    await enforce_rate_limit(request)
+    keys = {t: f"translate:{req.language}:{hashlib.sha256(t.encode()).hexdigest()}" for t in req.texts}
+    hits = await asyncio.gather(*(cache.get(key) for key in keys.values()))
+    done = {text: hit["text"] for text, hit in zip(keys, hits) if hit}
+    missing = [text for text in keys if text not in done]
+    if missing:
+        try:
+            async with httpx.AsyncClient(timeout=120) as client:
+                r = await client.post(f"{SERVICES['summarizer-service']}/translate",
+                                      json={"texts": missing, "language": req.language})
+        except httpx.RequestError as exc:
+            raise HTTPException(status_code=503, detail="summarizer-service is unreachable") from exc
+        if r.status_code != 200:
+            raise _downstream_error(r)
+        fresh = {text: new for text, new in zip(missing, r.json()["texts"]) if new}
+        await asyncio.gather(*(cache.set(keys[t], {"text": new}, TRANSLATION_TTL) for t, new in fresh.items()))
+        done |= fresh
+    return {"texts": [done.get(text) for text in req.texts]}
 
 
 async def _check(client: httpx.AsyncClient, url: str, headers: dict | None = None) -> str:

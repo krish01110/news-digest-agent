@@ -44,22 +44,27 @@ function capitalise(text) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function highlight(text, phrase, cls) {
-  const at = phrase ? text.toLowerCase().indexOf(phrase.toLowerCase()) : -1;
-  if (at < 0) return esc(text);
-  return esc(text.slice(0, at))
-    + `<span class="phrase ${cls}">${esc(text.slice(at, at + phrase.length))}</span>`
-    + esc(text.slice(at + phrase.length));
+// The phrase that decided the mood travels inside <m></m>, so a translation keeps its place.
+function markPhrase(item) {
+  const at = item.phrase ? item.bullet.toLowerCase().indexOf(item.phrase.toLowerCase()) : -1;
+  if (at < 0) return item.bullet;
+  const end = at + item.phrase.length;
+  return `${item.bullet.slice(0, at)}<m>${item.bullet.slice(at, end)}</m>${item.bullet.slice(end)}`;
+}
+
+const markedWords = (text) => /<m>(.*?)<\/m>/s.exec(text)?.[1] || "";
+
+function highlight(marked, cls) {
+  return esc(marked).replace("&lt;m&gt;", `<span class="phrase ${cls}">`).replace("&lt;/m&gt;", "</span>");
 }
 
 function formatLatency(ms, cached) {
-  if (cached) return `from cache in ${ms ?? 0} ms`;
+  if (cached) return t("from cache in {n} ms", { n: ms ?? 0 });
   if (ms == null) return "";
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
 }
 
 const seconds = (ms) => `${(ms / 1000).toFixed(1)} s`;
-const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -97,15 +102,16 @@ async function refreshHealth() {
   }
   const known = SERVICES.filter(([key]) => key in statuses);
   const down = known.filter(([key]) => statuses[key] !== "up").length;
-  const summary = statuses.gateway !== "up" ? "Gateway unreachable"
-    : down ? `${down} of ${known.length} services down`
-      : `All ${known.length} services up`;
+  const summary = statuses.gateway !== "up" ? t("Gateway unreachable")
+    : down ? t("{down} of {n} services down", { down, n: known.length })
+      : t("All {n} services up", { n: known.length });
   $("#status-dot").className = `dot ${down ? "down" : "up"}`;
   $("#system-dot").className = $("#status-dot").className;
   $("#status-text").textContent = summary;
+  $("#status-button").setAttribute("aria-label", summary);
   if (mapShowsSystem) $("#map-note").textContent = summary;
   $("#status-list").innerHTML = known.map(([key, name]) => `
-    <li><span class="dot ${statuses[key] === "up" ? "up" : "down"}"></span><span>${esc(name)}</span><span>${esc(statuses[key] || "unknown")}</span></li>`).join("");
+    <li><span class="dot ${statuses[key] === "up" ? "up" : "down"}"></span><span>${esc(name)}</span><span>${esc(t(statuses[key] || "unknown"))}</span></li>`).join("");
 
   if (provider) nodeEl("model").querySelector(".node-name").textContent = MODEL_NAMES[provider] || provider;
   document.querySelectorAll(".node .dot").forEach((dot) => { dot.className = "dot"; });
@@ -148,7 +154,7 @@ function openSystem() {
     resetMap();
     $("#map").classList.remove("live");
     $("#trace").hidden = true;
-    setMapHead("Live system", $("#status-text").textContent);
+    setMapHead(t("Live system"), $("#status-text").textContent);
     introduceMap();
   }
   placeMap();
@@ -164,14 +170,17 @@ let lastResult = null;
 
 function setBusy(value) {
   busy = value;
+  $("#language-button").disabled = value; // a run keeps the language it started in
   document.querySelectorAll("#top-form button, #hero-form button").forEach((b) => { b.disabled = value; });
 }
 
+let lastNotice = [];
+
 function showNotice(title, text, action) {
-  const box = $("#notice");
-  box.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>${action === "retry"
-    ? '<button type="button" class="button" id="retry">Try again</button>'
-    : '<a href="/">Choose another topic</a>'}`;
+  lastNotice = [title, text, action];
+  $("#notice").innerHTML = `<h2>${esc(t(title))}</h2><p>${esc(t(text))}</p>${action === "retry"
+    ? `<button type="button" class="button" id="retry">${t("Try again")}</button>`
+    : `<a href="/">${t("Choose another topic")}</a>`}`;
   show("notice");
 }
 
@@ -186,15 +195,15 @@ function passageBody(passage) {
 // One source beside a point: where it came from, with the retrieved passage on demand.
 function sourceBlock(source, passage, id) {
   const meta = passage ? [
-    passage.content_type === "full_text" ? "Full article" : "Feed snippet",
-    passage.score != null ? `similarity ${Number(passage.score).toFixed(2)}` : "",
+    passage.content_type === "full_text" ? t("Full article") : t("Feed snippet"),
+    passage.score != null ? t("similarity {n}", { n: Number(passage.score).toFixed(2) }) : "",
   ].filter(Boolean).join(" · ") : "";
-  return `<aside class="source" aria-label="Source ${esc(source.n)}">
-    <div class="source-head"><span class="cite">${esc(source.n)}</span><b>${esc(source.source || "Unknown source")}</b></div>
-    ${externalLink(source.link, source.title || "Open the article", "source-title")}
+  return `<aside class="source" aria-label="${esc(t("Source {n}", { n: source.n }))}">
+    <div class="source-head"><span class="cite">${esc(source.n)}</span><b>${esc(source.source || t("Unknown source"))}</b></div>
+    ${externalLink(source.link, news(source.title) || t("Open the article"), "source-title")}
     ${meta ? `<span class="source-meta">${esc(meta)}${passage.score != null ? `<span class="meter"><i style="width:${Math.max(0, Math.min(1, passage.score)) * 100}%"></i></span>` : ""}</span>` : ""}
-    ${passage ? `<button type="button" class="text-button" data-passage="${esc(id)}" aria-expanded="false" aria-controls="${esc(id)}">Show passage</button>
-    <p class="passage" id="${esc(id)}" hidden>${esc(passageBody(passage))}</p>` : ""}
+    ${passage ? `<button type="button" class="text-button" data-passage="${esc(id)}" aria-expanded="false" aria-controls="${esc(id)}">${t("Show passage")}</button>
+    <p class="passage" id="${esc(id)}" lang="en" hidden>${esc(passageBody(passage))}</p>` : ""}
   </aside>`;
 }
 
@@ -206,10 +215,10 @@ function pointHTML(item, i, byNumber, { prefix, enter }) {
   return `<article class="point ${enter ? "enter" : ""}" id="${prefix}${i + 1}" data-mood="${mood || ""}"
       style="view-transition-name:point-${i + 1}; --delay:${i * 110}ms">
     <div class="claim"><span class="num">${i + 1}</span><div>
-      <p>${mood ? highlight(item.bullet, item.phrase, mood) : esc(item.bullet)}</p>
-      <span class="mood-name"><span class="dot ${mood || ""}"></span>${mood ? capitalise(mood) : "Mood to come"}</span>
+      <p>${mood ? highlight(news(markPhrase(item)), mood) : esc(item.bullet)}</p>
+      <span class="mood-name"><span class="dot ${mood || ""}"></span>${t(mood ? capitalise(mood) : "Mood to come")}</span>
     </div></div>
-    ${sources || `<aside class="source"><span class="source-meta">${byNumber.size ? "No source cited" : "No source retrieved"}</span></aside>`}
+    ${sources || `<aside class="source"><span class="source-meta">${t(byNumber.size ? "No source cited" : "No source retrieved")}</span></aside>`}
   </article>`;
 }
 
@@ -219,19 +228,19 @@ function renderTrace(steps) {
   if (!timed) return 0;
   const total = Math.max(...steps.map((s) => s.started_ms + s.ms), 1);
   $("#trace").innerHTML = steps.map((s, i) => `<li>
-    <span>${esc(TOOLS[s.tool]?.name || s.tool)}</span>
+    <span>${esc(t(TOOLS[s.tool]?.name || s.tool))}</span>
     <span class="lane"><i style="left:${(s.started_ms / total) * 100}%; width:${(s.ms / total) * 100}%; --delay:${i * 120}ms"></i></span>
     <span class="took">${seconds(s.ms)}</span>
-    <small>${esc(s.detail)} · ${s.called_by === "fallback" ? "run by the fallback" : "chosen by the agent"}</small>
+    <small>${esc(s.detail)} · ${t(s.called_by === "fallback" ? "run by the fallback" : "chosen by the agent")}</small>
   </li>`).join("");
   return total;
 }
 
 function stepResult(tool, data) {
   if (tool === "fetch_news") return plural((data.headlines || []).length, "headline");
-  if (tool === "retrieve_context") return (data.passages || []).length ? plural(data.passages.length, "passage") : "Unavailable, headlines only";
+  if (tool === "retrieve_context") return (data.passages || []).length ? plural(data.passages.length, "passage") : t("Unavailable, headlines only");
   if (tool === "summarize_headlines") return plural((data.points || data.digest || []).length, "point");
-  return data.overall_sentiment ? `Overall ${label(data.overall_sentiment)}` : "Done";
+  return data.overall_sentiment ? t(`Overall ${label(data.overall_sentiment)}`) : t("Done");
 }
 
 // The finished run on the map: which services worked, on what, for how long.
@@ -249,82 +258,106 @@ function renderRunMap(data) {
     setWire("agent", tool.node, "done");
   });
   const fallback = steps.filter((s) => s.called_by === "fallback").length;
-  const who = fallback ? `${fallback} of ${plural(steps.length, "step")} run by the fallback` : "Every step chosen by the agent";
+  const who = fallback ? t("{n} of {steps} run by the fallback", { n: fallback, steps: plural(steps.length, "step") }) : t("Every step chosen by the agent");
   setNode("agent", "done", plural(steps.length, "tool call"));
   setNode("model", "done");
-  setNode("gateway", "done", data.cached ? "Answered from the cache" : "Streamed the run");
+  setNode("gateway", "done", t(data.cached ? "Answered from the cache" : "Streamed the run"));
   setWire("gateway", "agent", "done");
   setWire("agent", "model", "done");
   if (data.cached) {
-    setNode("redis", "done", "Had this digest", `${data.latency_ms ?? 0} ms`);
+    setNode("redis", "done", t("Had this digest"), `${data.latency_ms ?? 0} ms`);
     setWire("gateway", "redis", "done");
-    setMapHead("How this digest was made", total ? `Served from the cache, first made in ${seconds(total)}` : "Served from the cache");
+    setMapHead(t("How this digest was made"), total ? t("Served from the cache, first made in {time}", { time: seconds(total) }) : t("Served from the cache"));
   } else {
-    setMapHead("How this digest was made", who);
+    setMapHead(t("How this digest was made"), who);
   }
 }
 
 function renderFilters(counts, total) {
-  $("#filters").innerHTML = `<button type="button" data-filter="" aria-pressed="true">All ${total}</button>${LABELS.map((l) =>
-    `<button type="button" data-filter="${l}" aria-pressed="false" ${counts[l] ? "" : "disabled"}><span class="dot ${l}"></span>${capitalise(l)} ${counts[l]}</button>`).join("")}`;
+  $("#filters").innerHTML = `<button type="button" data-filter="" aria-pressed="true">${t("All {n}", { n: total })}</button>${LABELS.map((l) =>
+    `<button type="button" data-filter="${l}" aria-pressed="false" ${counts[l] ? "" : "disabled"}><span class="dot ${l}"></span>${t(capitalise(l))} ${counts[l]}</button>`).join("")}`;
 }
 
-async function renderResult(data) {
+// Everything in a digest that Hindi readers need. Retrieved passages stay in the original: they are the evidence.
+function digestTexts(data) {
+  const digest = data.digest || [];
+  return [
+    data.topic,
+    ...digest.map(markPhrase),
+    ...digest.flatMap((item) => (item.citations || []).map((c) => c.title)),
+    ...(data.passages || []).map((p) => p.title),
+    ...(data.headlines || []).map((h) => h.title),
+  ].filter(Boolean);
+}
+
+// A new digest arrives, or (repaint) the one on screen changes language.
+async function renderResult(data, repaint = false) {
   const digest = data.digest || [];
   if (!digest.length) {
-    showNotice("No digest for this topic", data.message || "No recent news found.", "home");
+    showNotice("No digest for this topic", language === "hi" ? "No recent news found." : data.message || "No recent news found.", "home");
     return;
   }
   const passages = data.passages || [];
   const headlines = data.headlines || [];
   const byNumber = new Map(passages.map((p) => [p.n, p]));
   const cited = new Set();
-  digestNumbers = new Map();
-  highestNumber = passages.reduce((max, p) => Math.max(max, p.n), 0);
+  if (!repaint) {
+    digestNumbers = new Map();
+    highestNumber = passages.reduce((max, p) => Math.max(max, p.n), 0);
+    turns = [];
+  }
   const remember = (link, n) => { if (link && !digestNumbers.has(link)) digestNumbers.set(link, n); };
   digest.forEach((item) => (item.citations || []).forEach((c) => { cited.add(c.n); remember(c.link, c.n); }));
   passages.forEach((p) => remember(p.link, p.n));
-  const drafted = $("#draft").childElementCount > 0; // the points are already on screen and glide into place
+  const drafted = repaint || $("#draft").childElementCount > 0; // the points are already on screen and glide into place
 
   currentTopic = data.topic;
   const moods = digest.map((item) => label(item.sentiment));
   const counts = { positive: 0, neutral: 0, negative: 0 };
   moods.forEach((l) => { counts[l] += 1; });
-  saveRecent(data.topic, moods);
+  if (!repaint) saveRecent(data.topic, moods);
+  const translated = language === "hi" && digest.some((item) => translations.has(markPhrase(item)));
+  const untranslated = language === "hi" && digest.every((item) => needsHindi(markPhrase(item)));
 
   await morph(() => {
-    $("#result-topic").textContent = capitalise(data.topic);
+    $("#result").classList.toggle("settled", repaint); // a language change is not a new result: nothing grows in again
+    $("#result-topic").textContent = capitalise(news(data.topic));
     $("#result-meta").textContent = [
-      new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
-      data.overall_sentiment ? `Overall ${label(data.overall_sentiment)}` : "",
-      `${plural(headlines.length, "headline")} read`,
+      new Date().toLocaleDateString(language === "hi" ? "hi-IN" : "en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      data.overall_sentiment ? t(`Overall ${label(data.overall_sentiment)}`) : "",
+      t("{headlines} read", { headlines: plural(headlines.length, "headline") }),
       formatLatency(data.latency_ms, data.cached),
+      translated ? t("Machine translated") : "",
     ].filter(Boolean).join(" · ");
 
     $("#mood-line").setAttribute("aria-label",
-      `Mood of the points: ${counts.positive} positive, ${counts.neutral} neutral, ${counts.negative} negative`);
+      t("Mood of the points: {positive} positive, {neutral} neutral, {negative} negative", counts));
     $("#mood-line").innerHTML = moods.map((l, i) =>
-      `<a class="${l}" href="#p${i + 1}" style="--delay:${i * 90}ms">${i + 1} ${capitalise(l)}</a>`).join("");
+      `<a class="${l}" href="#p${i + 1}" style="--delay:${i * 90}ms">${i + 1} ${t(capitalise(l))}</a>`).join("");
     renderFilters(counts, digest.length);
 
     $("#ungrounded").hidden = passages.length > 0;
+    $("#untranslated").hidden = !untranslated;
+    $("#untranslated").innerHTML = translating ? t("Translating into Hindi")
+      : `${t("Couldn’t translate this digest, so it is shown in English")} <button type="button" class="text-button" id="retranslate">${t("Try again")}</button>`;
     $("#points").innerHTML = digest.map((item, i) => pointHTML(item, i, byNumber, { prefix: "p", enter: !drafted })).join("");
     const others = passages.filter((p) => !cited.has(p.n));
     $("#also").hidden = !others.length;
     $("#also").innerHTML = others.length
-      ? `<h2>Also retrieved, not cited by any point</h2>${others.map((p) => sourceBlock(p, p, `also-${p.n}`)).join("")}`
+      ? `<h2>${t("Also retrieved, not cited by any point")}</h2>${others.map((p) => sourceBlock(p, p, `also-${p.n}`)).join("")}`
       : "";
 
-    $("#headline-title").textContent = `The ${plural(headlines.length, "headline")} it read`;
+    $("#headline-title").textContent = t("The {headlines} it read", { headlines: plural(headlines.length, "headline") });
     $("#headlines").innerHTML = headlines.map((h) => `
-      <li>${externalLink(h.link, h.title)}<span>${esc(h.source || "")}</span></li>`).join("");
+      <li>${externalLink(h.link, news(h.title))}<span>${esc(h.source || "")}</span></li>`).join("");
 
-    $("#question").value = "";
-    $("#thread").innerHTML = "";
+    if (!repaint) $("#question").value = "";
+    renderThread();
     // Follow-ups come from cited points, so the indexed articles can answer them.
     $("#ask-ideas").innerHTML = digest.filter((item) => item.phrase && (item.citations || []).length).slice(0, 3).map((item) =>
-      `<button type="button" data-question="${esc(`What more do the articles say about this: ${item.bullet}`.slice(0, 300))}">More on “${esc(item.phrase)}”</button>`).join("");
+      `<button type="button" data-question="${esc(`What more do the articles say about this: ${item.bullet}`.slice(0, 300))}">${esc(t("More on “{phrase}”", { phrase: markedWords(news(markPhrase(item))) || item.phrase }))}</button>`).join("");
     renderRunMap(data);
+    if (repaint) return;
     show("result");
     $("#draft").innerHTML = "";
     window.scrollTo(0, 0);
@@ -354,19 +387,37 @@ function pickTopics(pool) {
   return picked;
 }
 
+let shownTopics = [];
+
+function paintTopics(enter = false) {
+  $("#topics").innerHTML = shownTopics.map((item, i) =>
+    `<button type="button" class="${enter ? "enter" : ""}" data-topic="${esc(item.topic)}" title="${esc(item.headline)}" style="--delay:${i * 60}ms">${esc(news(item.topic))}</button>`).join("");
+}
+
 async function renderTopics() {
-  let picked;
+  let names = STANDBY_TOPICS;
   try {
     const res = await fetch("/api/trending", { signal: AbortSignal.timeout(6000) });
     const pool = res.ok ? await res.json() : [];
     if (!pool.length) throw new Error("no trending topics");
-    picked = pickTopics(pool);
+    shownTopics = pickTopics(pool);
+    names = pool.map((item) => item.topic);
   } catch {
-    $("#topics-title").textContent = "Topics to try";
-    picked = STANDBY_TOPICS.map((topic) => ({ topic, headline: "" }));
+    originals.set($("#topics-title"), "Topics to try");
+    $("#topics-title").textContent = t("Topics to try");
+    shownTopics = STANDBY_TOPICS.map((topic) => ({ topic, headline: "" }));
   }
-  $("#topics").innerHTML = picked.map((t, i) =>
-    `<button type="button" title="${esc(t.headline)}" style="--delay:${i * 60}ms">${esc(t.topic)}</button>`).join("");
+  if (language !== "hi") {
+    paintTopics(true);
+    return;
+  }
+  // The whole pool at once: later visits then find every topic in the cache.
+  const ready = loadTranslations([...names, ...loadRecent().map((r) => r.topic)]);
+  await Promise.race([ready, sleep(1500)]);
+  paintTopics(true);
+  await ready;
+  paintTopics();
+  renderRecent();
 }
 
 /* ---------- Recent digests, kept in this browser only ---------- */
@@ -393,7 +444,7 @@ function renderRecent() {
   const recent = loadRecent();
   $("#recent").hidden = !recent.length;
   $("#recent-list").innerHTML = recent.map((r) => `<li><button type="button" data-topic="${esc(r.topic)}">
-    ${esc(capitalise(r.topic))}<span class="strip" aria-hidden="true">${r.moods.map((m) => `<i class="${label(m)}"></i>`).join("")}</span>
+    ${esc(capitalise(news(r.topic)))}<span class="strip" aria-hidden="true">${r.moods.map((m) => `<i class="${label(m)}"></i>`).join("")}</span>
   </button></li>`).join("");
 }
 
@@ -407,11 +458,11 @@ function startRun(topic, since) {
   resetMap();
   $("#trace").hidden = true;
   $("#map").classList.add("live");
-  $("#working-topic").textContent = capitalise(topic);
+  $("#working-topic").textContent = capitalise(news(topic));
   $("#draft").innerHTML = "";
   $("#feed").hidden = true;
-  setMapHead("Live run", "Each light is an event from the agent");
-  setNode("gateway", "running", "Streaming this run");
+  setMapHead(t("Live run"), t("Each light is an event from the agent"));
+  setNode("gateway", "running", t("Streaming this run"));
   setWire("gateway", "agent", "on");
   think();
   clock = setInterval(() => {
@@ -430,10 +481,10 @@ function stopRun() {
 // Between steps the language model is choosing the next tool.
 function think() {
   running = null;
-  setNode("agent", "running", "Choosing the next tool");
-  setNode("model", "running", "Thinking");
+  setNode("agent", "running", t("Choosing the next tool"));
+  setNode("model", "running", t("Thinking"));
   setWire("agent", "model", "on");
-  $("#phase").textContent = "The agent is choosing its next tool";
+  $("#phase").textContent = t("The agent is choosing its next tool");
 }
 
 async function onStep(event) {
@@ -443,12 +494,12 @@ async function onStep(event) {
   if (event.type === "step_started") {
     if (running) setWire("agent", running.node, ""); // the last step failed and is being retried
     running = { node: tool.node, since: performance.now() };
-    setNode("agent", "running", fallback ? "Fallback is finishing the run" : "Waiting for the tool");
+    setNode("agent", "running", t(fallback ? "Fallback is finishing the run" : "Waiting for the tool"));
     setNode("model", "done");
     setWire("agent", "model", "done");
-    setNode(tool.node, "running", tool.doing, "0.0 s");
+    setNode(tool.node, "running", t(tool.doing), "0.0 s");
     setWire("agent", tool.node, "on");
-    $("#phase").textContent = tool.doing;
+    $("#phase").textContent = t(tool.doing);
     return;
   }
   setNode(tool.node, "done", stepResult(event.tool, event), seconds(event.ms));
@@ -465,7 +516,7 @@ let livePassages = [];
 function showFeed(headlines) {
   livePassages = [];
   $("#feed").hidden = !headlines.length;
-  $("#feed-title").textContent = `${plural(headlines.length, "headline")} from the live feeds`;
+  $("#feed-title").textContent = t("{headlines} from the live feeds", { headlines: plural(headlines.length, "headline") });
   $("#feed-list").innerHTML = headlines.map((h, i) => `<li data-link="${esc(h.link)}" style="--delay:${i * 60}ms">
     <span class="headline">${esc(h.title)}</span><span class="outlet">${esc(h.source || "")}</span><span class="match"></span>
   </li>`).join("");
@@ -477,12 +528,12 @@ function markFeed(passages) {
   if (!passages.length) return;
   const best = new Map();
   passages.forEach((p) => { if (!best.has(p.link) || best.get(p.link) < p.score) best.set(p.link, p.score); });
-  $("#feed-title").textContent = `${plural(passages.length, "passage")} kept, from ${plural(best.size, "article")}`;
+  $("#feed-title").textContent = t("{passages} kept, from {articles}", { passages: plural(passages.length, "passage"), articles: plural(best.size, "article") });
   document.querySelectorAll("#feed-list li").forEach((li) => {
     const score = best.get(li.dataset.link);
     li.classList.toggle("skipped", score == null);
     if (score != null) {
-      li.querySelector(".match").innerHTML = `similarity ${Number(score).toFixed(2)}<span class="meter"><i style="width:${Math.max(0, Math.min(1, score)) * 100}%"></i></span>`;
+      li.querySelector(".match").innerHTML = `${t("similarity {n}", { n: Number(score).toFixed(2) })}<span class="meter"><i style="width:${Math.max(0, Math.min(1, score)) * 100}%"></i></span>`;
     }
   });
 }
@@ -557,7 +608,9 @@ async function getDigest(topic) {
       if (event.type === "result") {
         finished = true;
         stopRun();
+        const waiting = startTranslating(digestTexts(event.data));
         await renderResult(event.data);
+        waiting.then((arrived) => { if (arrived) paintNews(event.data); });
       } else if (event.type === "error") {
         throw new RunError(event.status, event.detail);
       } else {
@@ -585,26 +638,38 @@ function answerHTML(data) {
     if (!byLink.has(key)) byLink.set(key, { ...c, shown: digestNumbers.get(key) });
     shown.set(c.n, byLink.get(key));
   });
-  const text = esc(data.answer).replace(/(?:\[\d+\]\s*)*\[\d+\]/g, (group) => {
+  const text = esc(news(data.answer)).replace(/(?:\[\d+\]\s*)*\[\d+\]/g, (group) => {
     const sources = new Set(group.match(/\d+/g).map((n) => shown.get(Number(n))).filter(Boolean));
     return [...sources].map((c) => externalLink(c.link, c.shown, "cite")).join(" ");
   });
   const list = [...byLink.values()].map((c) => `
-    <li><span class="cite">${esc(c.shown)}</span><span>${externalLink(c.link, c.title)} · ${esc(c.source || "unknown source")}</span></li>`).join("");
+    <li><span class="cite">${esc(c.shown)}</span><span>${externalLink(c.link, news(c.title))} · ${esc(c.source || t("Unknown source"))}</span></li>`).join("");
   return `<p class="answer">${text}</p>
     ${list ? `<ol class="answer-sources">${list}</ol>` : ""}
     <p class="quiet">${esc(formatLatency(data.latency_ms, data.cached))}</p>`;
 }
 
+let translating = false; // the digest on screen is waiting for its Hindi text
+let turns = []; // questions about the digest on screen, newest first
+
+const answerTexts = (data) => [data.answer, ...(data.citations || []).map((c) => c.title)].filter(Boolean);
+
+function renderThread(changed = null) {
+  $("#thread").innerHTML = turns.map((turn) => `<li class="turn ${turn === changed ? "enter" : ""}">
+    <p class="question">${esc(turn.shown)}</p>
+    <div class="reply">${turn.answer ? answerHTML(turn.answer)
+    : turn.error ? `<p class="error-text">${esc(t(turn.error))}</p>`
+      : `<p class="quiet">${t("Searching the indexed articles")}</p>`}</div>
+  </li>`).join("");
+}
+
 async function ask(question, shown = question) {
   const topic = currentTopic;
-  const turn = document.createElement("li");
-  turn.className = "turn";
-  turn.innerHTML = `<p class="question">${esc(shown)}</p><div class="reply"><p class="quiet">Searching the indexed articles</p></div>`;
-  $("#thread").prepend(turn);
+  const turn = { shown, answer: null, error: "" };
+  turns.unshift(turn);
+  renderThread(turn);
   $("#question").value = "";
   $("#ask-submit").disabled = true;
-  let html = `<p class="error-text">Can't reach the gateway.</p>`;
   try {
     const res = await fetch("/api/ask", {
       method: "POST",
@@ -612,14 +677,18 @@ async function ask(question, shown = question) {
       body: JSON.stringify({ question, topic }),
     });
     const data = await res.json().catch(() => ({}));
-    // If another digest was opened meanwhile, this turn is already gone from the page.
-    if (res.ok) html = topic === currentTopic ? answerHTML(data) : "";
-    else html = `<p class="error-text">${esc(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`)}</p>`;
+    if (res.ok) {
+      if (language === "hi") await loadTranslations(answerTexts(data));
+      turn.answer = data;
+    } else {
+      turn.error = typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`;
+    }
   } catch {
-    // keep the "can't reach" message
+    turn.error = "Can't reach the gateway.";
   }
   $("#ask-submit").disabled = false;
-  turn.querySelector(".reply").innerHTML = html;
+  // If another digest was opened meanwhile, this turn is already gone from the page.
+  if (turns.includes(turn)) renderThread(turn);
 }
 
 /* ---------- Wiring ---------- */
@@ -634,7 +703,7 @@ async function ask(question, shown = question) {
 
 $("#topics").addEventListener("click", (event) => {
   const button = event.target.closest("button");
-  if (button) getDigest(button.textContent);
+  if (button) getDigest(button.dataset.topic);
 });
 
 $("#ask-form").addEventListener("submit", (event) => {
@@ -672,9 +741,10 @@ document.addEventListener("click", (event) => {
     const passage = document.getElementById(toggle.dataset.passage);
     passage.hidden = !passage.hidden;
     toggle.setAttribute("aria-expanded", String(!passage.hidden));
-    toggle.textContent = passage.hidden ? "Show passage" : "Hide passage";
+    toggle.textContent = t(passage.hidden ? "Show passage" : "Hide passage");
   }
   if (event.target.closest("#retry")) getDigest($("#top-topic").value);
+  if (event.target.closest("#retranslate")) showNewsInLanguage();
   if (event.target.closest("#status-button")) toggleStatus($("#status-list").hidden);
   else if (!event.target.closest("#status-list")) toggleStatus(false);
 });
@@ -702,6 +772,80 @@ async function introduceMap() {
   }
 }
 
+/* ---------- Language and theme ---------- */
+
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // storage is off: the choice lasts until the page is closed
+  }
+}
+
+function paintLanguageButton() {
+  const button = $("#language-button");
+  button.textContent = language === "hi" ? "English" : "हिन्दी"; // the language it switches to
+  button.lang = language === "hi" ? "en" : "hi";
+}
+
+let translationRun = 0;
+
+// Resolves to true when new Hindi text (or the news that there is none) should be painted.
+async function startTranslating(texts) {
+  const run = ++translationRun;
+  translating = language === "hi" && texts.some(needsHindi);
+  if (!translating) return false;
+  await loadTranslations(texts);
+  if (run !== translationRun) return false; // a newer digest or another switch took over
+  translating = false;
+  return true;
+}
+
+async function paintNews(data) {
+  paintTopics();
+  renderRecent();
+  if (data && data === lastResult && currentView === "result") await renderResult(data, true);
+}
+
+// The page switches at once; news text follows when its translation arrives.
+async function switchLanguage() {
+  if (busy) return;
+  language = language === "hi" ? "en" : "hi";
+  remember("language", language);
+  translatePage();
+  paintLanguageButton();
+  refreshHealth();
+  if (currentView === "notice") showNotice(...lastNotice);
+  await showNewsInLanguage();
+}
+
+async function showNewsInLanguage() {
+  const data = currentView === "result" ? lastResult : null;
+  const waiting = startTranslating([
+    ...(data ? digestTexts(data) : []),
+    ...turns.flatMap((turn) => (turn.answer ? answerTexts(turn.answer) : [])),
+    ...shownTopics.map((item) => item.topic),
+    ...loadRecent().map((r) => r.topic),
+  ]);
+  await paintNews(data);
+  if (await waiting) await paintNews(data);
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("#theme-button").setAttribute("aria-pressed", String(theme === "dark"));
+}
+
+$("#language-button").addEventListener("click", switchLanguage);
+$("#theme-button").addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  remember("theme", theme);
+  morph(() => setTheme(theme));
+});
+
+setTheme(document.documentElement.dataset.theme);
+paintLanguageButton();
+translatePage();
 renderTopics();
 renderRecent();
 refreshHealth();

@@ -4,11 +4,13 @@ With RAG passages the model must base every bullet on them and the response says
 passage each bullet came from, so the UI can show citations.
 """
 import re
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from .llm import MODEL_NAME, get_chat_model, reply_text, safe_error, with_rate_limit_retry
+from .translate import build_prompt, parse_reply
 
 app = FastAPI(title="summarizer-service", version="0.2.0")
 
@@ -56,6 +58,15 @@ class SummarizeResponse(BaseModel):
     bullets: list[str]
     citations: list[list[int]] = Field(description="1-based passage numbers behind each bullet")
     grounded: bool = Field(description="True when the digest was written from retrieved passages")
+
+
+class TranslateRequest(BaseModel):
+    texts: list[Annotated[str, Field(min_length=1, max_length=4000)]] = Field(min_length=1, max_length=40)
+    language: Literal["hi"] = "hi"
+
+
+class TranslateResponse(BaseModel):
+    texts: list[str | None] = Field(description="Translations in order; null where one could not be trusted")
 
 
 def parse_bullets(text: str, n: int, headlines: list[str]) -> list[str]:
@@ -139,3 +150,17 @@ def summarize(req: SummarizeRequest):
     else:
         bullets, citations = raw, [[] for _ in raw]
     return {"topic": req.topic, "bullets": bullets, "citations": citations, "grounded": bool(req.passages)}
+
+
+@app.post("/translate", response_model=TranslateResponse)
+def translate(req: TranslateRequest):
+    """Translate finished text in one model call, keeping [n] citations and <m> marks."""
+    prompt = build_prompt(req.texts, req.language)
+    try:
+        output = reply_text(with_rate_limit_retry(lambda: get_chat_model(json_mode=True).invoke(prompt)))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"SLM unavailable: {safe_error(exc)}") from exc
+    try:
+        return {"texts": parse_reply(output, req.texts)}
+    except ValueError as exc:  # includes invalid JSON
+        raise HTTPException(status_code=502, detail="The model returned an unusable translation") from exc
