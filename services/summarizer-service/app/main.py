@@ -8,7 +8,7 @@ import re
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from .llm import MODEL_NAME, get_chat_model
+from .llm import MODEL_NAME, get_chat_model, reply_text, safe_error, with_rate_limit_retry
 
 app = FastAPI(title="summarizer-service", version="0.2.0")
 
@@ -129,9 +129,9 @@ def summarize(req: SummarizeRequest):
         prompt = HEADLINES_PROMPT.format(topic=req.topic, n=req.bullets, headlines=numbered)
 
     try:
-        output = get_chat_model().invoke(prompt).content
+        output = reply_text(with_rate_limit_retry(lambda: get_chat_model().invoke(prompt)))
     except Exception as exc:  # model server down, model not available, etc.
-        raise HTTPException(status_code=503, detail=f"SLM unavailable: {exc}") from exc
+        raise HTTPException(status_code=503, detail=f"SLM unavailable: {safe_error(exc)}") from exc
 
     raw = parse_bullets(str(output), req.bullets, req.headlines)
     if req.passages:

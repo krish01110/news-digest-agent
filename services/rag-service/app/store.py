@@ -3,8 +3,11 @@ import logging
 import os
 import threading
 import uuid
+from functools import cached_property
 
 from qdrant_client import QdrantClient, models
+
+from .llm import with_rate_limit_retry
 
 log = logging.getLogger("rag.store")
 
@@ -18,11 +21,16 @@ def chunk_id(topic: str, link: str, index: int) -> str:
 
 
 class VectorStore:
-    def __init__(self, embeddings, url: str = QDRANT_URL):
-        self.embeddings = embeddings
+    def __init__(self, load_embeddings, url: str = QDRANT_URL):
+        self._load_embeddings = load_embeddings
         self.client = QdrantClient(":memory:") if url == ":memory:" else QdrantClient(url=url, timeout=20)
         self._collection: str | None = None
         self._lock = threading.Lock()
+
+    @cached_property
+    def embeddings(self):
+        """Built on first use, so the service starts and reports health without an API key."""
+        return self._load_embeddings()
 
     @property
     def collection(self) -> str:
@@ -30,7 +38,7 @@ class VectorStore:
         if self._collection is None:
             with self._lock:
                 if self._collection is None:
-                    dim = len(self.embeddings.embed_query("dimension probe"))
+                    dim = len(with_rate_limit_retry(lambda: self.embeddings.embed_query("dimension probe")))
                     name = f"{COLLECTION_PREFIX}_{dim}"
                     if not self.client.collection_exists(name):
                         try:
@@ -67,10 +75,10 @@ class VectorStore:
         """items: [{"id", "text", "payload"}]. Embeds the text and stores it."""
         if not items:
             return 0
-        vectors = self.embeddings.embed_documents([i["text"] for i in items])
+        vectors = with_rate_limit_retry(lambda: self.embeddings.embed_documents([i["text"] for i in items]))
         points = [
             models.PointStruct(id=i["id"], vector=v, payload={**i["payload"], "text": i["text"]})
-            for i, v in zip(items, vectors)
+            for i, v in zip(items, vectors, strict=True)  # one vector per chunk, or fail
         ]
         self.client.upsert(self.collection, points=points)
         return len(points)
@@ -82,7 +90,7 @@ class VectorStore:
             query_filter = models.Filter(
                 must=[models.FieldCondition(key="topic", match=models.MatchValue(value=topic))]
             )
-        vector = self.embeddings.embed_query(query)
+        vector = with_rate_limit_retry(lambda: self.embeddings.embed_query(query))
         hits = self.client.query_points(
             self.collection,
             query=vector,

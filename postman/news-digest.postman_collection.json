@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "News Digest Agent (CSL374 Project 7)",
-    "description": "Run the whole collection with Ollama running (llama3.2:3b and nomic-embed-text pulled). The first folder also works without the SLM (routing, validation, news-service).",
+    "description": "Run the whole collection with the stack up and a working model provider (GEMINI_API_KEY in .env, or local Ollama). The first folder also works without a model (routing, validation, news-service).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -258,7 +258,7 @@
       ]
     },
     {
-      "name": "2. Needs Ollama",
+      "name": "2. Needs the model",
       "item": [
         {
           "name": "Digest - electric vehicles",

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from . import pipeline
 from .embeddings import MODEL as EMBEDDING_MODEL
 from .embeddings import PROVIDER as EMBEDDING_PROVIDER
+from .llm import safe_error
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
@@ -44,7 +45,7 @@ def health():
 
 
 def _upstream_error(exc: Exception, what: str) -> HTTPException:
-    return HTTPException(status_code=503, detail=f"{what}: {exc}")
+    return HTTPException(status_code=503, detail=f"{what}: {safe_error(exc)}")
 
 
 @app.post("/ingest")

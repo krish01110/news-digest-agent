@@ -18,7 +18,7 @@ import httpx
 from langchain.agents import create_agent
 from langchain_core.tools import tool
 
-from .llm import MODEL_NAME, get_chat_model
+from .llm import MODEL_NAME, get_chat_model, safe_error
 
 log = logging.getLogger("agent")
 
@@ -74,7 +74,7 @@ def run_digest(topic: str) -> dict:
             r = httpx.post(
                 f"{RAG_URL}/search",
                 json={"query": f"latest news about {topic}", "topic": topic, "k": RAG_TOP_K},
-                timeout=60,
+                timeout=150,  # may wait out an embedding rate limit
             )
             r.raise_for_status()
             state["passages"] = r.json()["results"]
@@ -138,7 +138,12 @@ def run_digest(topic: str) -> dict:
     # 1. Let the agent plan and call the tools.
     agent = create_agent(
         get_chat_model(),
-        [tool(fetch_news), tool(retrieve_context), tool(summarize_headlines), tool(tag_sentiment)],
+        [
+            tool(fetch_news),
+            tool(retrieve_context),
+            tool(summarize_headlines),
+            tool(tag_sentiment, return_direct=True),  # last step: no extra model call to say "done"
+        ],
         system_prompt=SYSTEM_PROMPT,
     )
     try:
@@ -147,7 +152,7 @@ def run_digest(topic: str) -> dict:
             config={"recursion_limit": 12},
         )
     except Exception as exc:  # model error, recursion limit, tool failure...
-        log.warning("Agent loop stopped early: %s", exc)
+        log.warning("Agent loop stopped early: %s", safe_error(exc))
 
     # 2. Deterministic fallback for any step the agent skipped.
     state["caller"] = "fallback"

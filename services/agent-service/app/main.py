@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from .agent import MODEL_NAME, run_digest
+from .llm import LLMConfigError
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
@@ -75,6 +76,8 @@ def health():
 def digest(req: DigestRequest):
     try:
         return run_digest(req.topic.strip())
+    except LLMConfigError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except httpx.HTTPStatusError as exc:
         # Pass on the downstream service's own message (e.g. "SLM unavailable: ...").
         service = exc.request.url.path.strip("/") or str(exc.request.url)
