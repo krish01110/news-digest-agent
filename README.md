@@ -49,8 +49,8 @@ flowchart LR
 |---|---|---|---|
 | `frontend` | 8105 | Web page for the demo (nginx); forwards `/api/*` to the gateway | `GET /` |
 | `gateway` | 8100 | Single entry point, Redis caching, per-IP rate limiting, aggregated health | `POST /api/digest`, `POST /api/digest/stream`, `POST /api/ask`, `GET /api/trending`, `POST /api/translate`, `GET /api/health` |
-| `agent-service` | 8101 | ReAct agent that plans and calls the other services as tools | `POST /digest` |
-| `news-service` | 8102 | Fetches live headlines from public RSS, cleans and de-duplicates them | `GET /news?topic=` |
+| `agent-service` | 8101 | ReAct agent that plans and calls the other services as tools | `POST /digest`, `/digest/stream` |
+| `news-service` | 8102 | Fetches live headlines from public RSS, cleans and de-duplicates them; finds trending topics | `GET /news?topic=`, `/trending` |
 | `rag-service` | 8106 | Indexes articles in Qdrant (extract, chunk, embed), retrieves passages, answers questions with citations | `POST /ingest`, `/search`, `/ask` |
 | `summarizer-service` | 8103 | SLM turns the retrieved passages into a 5-bullet digest with citations (no invented facts), and translates finished text into Hindi | `POST /summarize`, `/translate` |
 | `sentiment-service` | 8104 | SLM tags each bullet's sentiment with a supporting phrase | `POST /sentiment` |
@@ -409,7 +409,7 @@ What makes this safe to scale:
 |---|---|
 | One digest, `electric vehicles`, nothing indexed yet | `agent` mode, 5/5 bullets cited, 34 s; a follow-up `/api/ask` answered with citations in 4 s |
 | 4 different new topics at once (one copy of each service) | all `200`, all 20 bullets cited, 79 s wall time; 3 ran fully in `agent` mode, 1 had its last step done by the fallback |
-| Unit tests | 103 pass (no API key, Ollama, internet or Docker needed) |
+| Unit tests | 120 pass (no API key, Ollama, internet or Docker needed) |
 
 **Free-tier limits are the constraint.** `gemini-3.5-flash-lite` allowed 15 requests a minute, and one new
 digest makes about 6, so roughly two new digests a minute; embeddings have their own cap. When a limit is
