@@ -6,8 +6,7 @@
 -r services/sentiment-service/requirements.txt
 -r services/rag-service/requirements.txt
 
-# Optional LLM providers (tested by tests/unit/test_llm_factory.py)
-langchain-openai>=1.0
+# Optional LLM provider (tested by tests/unit/test_llm_factory.py)
 langchain-anthropic>=1.0
 
 # Tests

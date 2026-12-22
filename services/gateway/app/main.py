@@ -20,8 +20,15 @@ SERVICES = {
     "sentiment-service": os.getenv("SENTIMENT_SERVICE_URL", "http://localhost:8104"),
     "rag-service": RAG_URL,
 }
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# `or` because Docker Compose passes unset variables as empty strings.
+LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "gemini").lower()
+MODEL_PROVIDERS = {LLM_PROVIDER, (os.getenv("EMBEDDING_PROVIDER") or "gemini").lower()}
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434"
+OPENAI_URL = "https://api.openai.com/v1"
+OPENAI_BASE_URL = (os.getenv("OPENAI_BASE_URL") or OPENAI_URL).rstrip("/")
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
+API_KEYS = {name: (os.getenv(f"{name.upper()}_API_KEY") or "").strip() for name in ("gemini", "openai")}
+PROVIDER_CHECK_SECONDS = 60  # reuse a successful check, so page refreshes don't call the provider each time
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "300"))
 RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))  # per client IP; 0 turns it off
 
@@ -88,7 +95,8 @@ async def digest(req: DigestRequest, request: Request):
 
     data = r.json()
     data["latency_ms"] = round((time.perf_counter() - started) * 1000)
-    if data.get("digest"):
+    # A headlines-only digest is a degraded result (e.g. rate limit): don't serve it again from cache.
+    if data.get("digest") and data.get("grounded", True):
         await cache.set(key, data, CACHE_TTL)
     return {**data, "cached": False}
 
@@ -121,23 +129,48 @@ async def ask(req: AskRequest, request: Request):
     return {**data, "cached": False}
 
 
-async def _check(client: httpx.AsyncClient, url: str) -> str:
+async def _check(client: httpx.AsyncClient, url: str, headers: dict | None = None) -> str:
     try:
-        r = await client.get(url)
+        r = await client.get(url, headers=headers)
         return "up" if r.status_code == 200 else f"error {r.status_code}"
     except httpx.RequestError:
         return "down"
 
 
+_provider_ok_until: dict[str, float] = {}
+
+
+async def _check_provider(client: httpx.AsyncClient, name: str) -> str:
+    """Is a hosted model API reachable and the key accepted? Listing models is free (no tokens used)."""
+    key = API_KEYS[name]
+    if not key and (name == "gemini" or OPENAI_BASE_URL == OPENAI_URL):
+        return "no API key"
+    if time.monotonic() < _provider_ok_until.get(name, 0):
+        return "up"
+    if name == "gemini":
+        status = await _check(client, f"{GEMINI_URL}/models?pageSize=1", {"x-goog-api-key": key})
+        rejected = {"error 400", "error 401", "error 403"}  # Google answers 400 to an invalid key
+    else:
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        status = await _check(client, f"{OPENAI_BASE_URL}/models", headers)
+        rejected = {"error 401"}
+    if status == "up":
+        _provider_ok_until[name] = time.monotonic() + PROVIDER_CHECK_SECONDS
+    return "invalid API key" if status in rejected else status
+
+
 @app.get("/api/health")
 async def health():
-    """Health of the gateway, every downstream service, the cache and (for Ollama) the model server."""
-    targets = {name: f"{url}/health" for name, url in SERVICES.items()}
-    if LLM_PROVIDER == "ollama":
-        targets["ollama"] = f"{OLLAMA_BASE_URL}/api/tags"
-    async with httpx.AsyncClient(timeout=3) as client:
-        results = await asyncio.gather(*(_check(client, url) for url in targets.values()))
-    statuses = dict(zip(targets, results))
+    """Health of the gateway, every downstream service, the cache and the model provider."""
+    async with httpx.AsyncClient(timeout=5) as client:
+        checks = {name: _check(client, f"{url}/health") for name, url in SERVICES.items()}
+        for name in API_KEYS:
+            if name in MODEL_PROVIDERS:
+                checks[name] = _check_provider(client, name)
+        if "ollama" in MODEL_PROVIDERS:
+            checks["ollama"] = _check(client, f"{OLLAMA_BASE_URL}/api/tags")
+        results = await asyncio.gather(*checks.values())
+    statuses = dict(zip(checks, results))
     if cache.redis is not None:
         statuses["redis"] = "up" if await cache.ping() else "down"
     overall = "ok" if all(s == "up" for s in statuses.values()) else "degraded"

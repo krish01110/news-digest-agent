@@ -7,6 +7,17 @@ import pytest
 
 SERVICES = Path(__file__).resolve().parents[2] / "services"
 
+MODEL_ENV = ("LLM_PROVIDER", "MODEL_NAME", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "OLLAMA_BASE_URL",
+             "EMBEDDING_PROVIDER", "EMBEDDING_MODEL")
+
+
+@pytest.fixture(autouse=True)
+def clean_model_env(monkeypatch):
+    """Tests never see the developer's own provider settings, API key or vector database."""
+    for name in MODEL_ENV:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("QDRANT_URL", ":memory:")
+
 
 def load_service(name: str):
     """Import services/<name>/app/main.py fresh and return the module."""

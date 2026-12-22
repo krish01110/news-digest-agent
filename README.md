@@ -2,14 +2,15 @@
 
 
 Give it a topic and it fetches live headlines, writes a 5-bullet digest, and tags each bullet
-**positive / neutral / negative** with a supporting phrase. A small language model (Llama-3.2-3B
-via Ollama) runs locally by default, so there's no API key and no cost. An **agent** (LangGraph ReAct loop)
-decides which microservice to call at each step.
+**positive / neutral / negative** with a supporting phrase. It runs on Google Gemini's
+free tier by default (`gemini-3.5-flash-lite` for text, `gemini-embedding-001` for embeddings) and can
+switch to OpenAI, or run fully locally on Ollama, with no code changes. An **agent** (LangGraph ReAct
+loop) decides which microservice to call at each step.
 
 The digest is built with **RAG (retrieval-augmented generation)**: articles are chunked, embedded and
 stored in a **Qdrant vector database**, the most relevant passages are retrieved, and every bullet
 carries a **citation** back to its source article. You can also **ask follow-up questions** about the
-indexed news. The LLM is swappable (local Ollama, any OpenAI-compatible server such as vLLM, or Anthropic),
+indexed news. The LLM is swappable (Gemini, OpenAI, any OpenAI-compatible server such as vLLM, local Ollama, or Anthropic),
 and the stateless services scale horizontally behind a shared **Redis** cache.
 
 | Team member | Role |
@@ -38,7 +39,7 @@ flowchart LR
     RG --> N
     RG --> Q[(Qdrant<br/>vector database)]
     N --> R[(Google News / Bing RSS)]
-    A -.-> O[(LLM · Ollama by default<br/>or OpenAI-compatible / Anthropic)]
+    A -.-> O[(LLM · Gemini by default<br/>or OpenAI / Ollama / Anthropic)]
     S -.-> O
     T -.-> O
     RG -.-> O
@@ -85,7 +86,8 @@ topic query ──► embed query ──► similarity search (filtered by topic
   including after redirects. Many publishers block bots, so every chunk is labelled `full_text` or
   `snippet` (headline plus the feed's description) and the UI shows which one it was.
 - **Chunking:** sentence-aligned chunks of up to 700 characters with 120 characters of overlap.
-- **Embeddings:** `nomic-embed-text` through Ollama by default; the provider is configurable.
+- **Embeddings:** Google `gemini-embedding-001` by default; the provider is configurable. Each vector
+  size gets its own Qdrant collection, so switching between the default models never mixes their vectors.
 - **Idempotent:** a chunk's id is a hash of topic, link and position, so re-ingesting a topic stores
   nothing twice, and a topic that was already indexed is not downloaded again.
 - **Retrieval:** cosine similarity in Qdrant, filtered to the topic, at most two chunks per article so
@@ -102,17 +104,23 @@ topic query ──► embed query ──► similarity search (filtered by topic
 
 ## Setup
 
-**Prerequisites:** Docker Desktop, [Ollama](https://ollama.com/download), and Python 3.11+ (only needed for local runs).
+**Prerequisites:** Docker Desktop, a free [Gemini API key](https://aistudio.google.com/api-keys) (no billing
+needed), and Python 3.11+ (only needed for local runs).
 
 ```powershell
-ollama pull llama3.2:3b
-ollama pull nomic-embed-text
+copy .env.example .env
 ```
+
+Open `.env` and set `GEMINI_API_KEY`. The file is ignored by git; never commit the key. Article text and
+questions are sent to Google, which may use free-tier content to improve its products. The free tier limits
+requests per minute and per day ([your limits](https://aistudio.google.com/rate-limit)).
+
+**No key, or want it offline?** Use [Ollama](https://ollama.com/download): run `ollama pull llama3.2:3b` and
+`ollama pull nomic-embed-text`, then set `LLM_PROVIDER=ollama` and `EMBEDDING_PROVIDER=ollama` in `.env`.
 
 ### Option A: Docker Compose (recommended for the demo)
 
 ```powershell
-copy .env.example .env
 docker compose up --build
 ```
 
@@ -135,12 +143,8 @@ python3 -m venv .venv
 ./scripts/run_local.sh
 ```
 
-No Ollama on your machine? Point the services at a teammate's Ollama on the same network
-(they run `OLLAMA_HOST=0.0.0.0 ollama serve`):
-
-```bash
-OLLAMA_BASE_URL=http://<teammate-ip>:11434 ./scripts/run_local.sh
-```
+Both scripts read `.env`. Without a Qdrant server, `rag-service` keeps its index in memory, so it is
+rebuilt after a restart.
 
 ### Quick test
 
@@ -154,16 +158,16 @@ Unit tests cover news cleaning and de-duplication, the RSS backup feed, sentimen
 gateway caching, rate limiting and error handling, the RAG pipeline (chunking, idempotent ingestion,
 retrieval, citations, question answering, the URL safety guard), citation attribution in the
 summarizer, the swappable-LLM factory, and the agent's tool order, its fallback and its RAG outage
-handling. They use a fake SLM, an in-memory Qdrant and hashed embeddings, so they need neither
-Ollama nor internet access:
+handling. They use a fake LLM, an in-memory Qdrant and hashed embeddings (and a local stand-in for the
+Gemini and OpenAI APIs), so they need no API key, Ollama or internet access:
 
 ```bash
 .venv/bin/python -m pytest tests/unit -q
 ```
 
 The Postman collection has test scripts on every request. Folder **1. No SLM needed** checks
-health, validation and news-service; folder **2. Needs Ollama** checks the full digest (5 bullets,
-a valid label and phrase on each, all three agent steps, cache hit and the failure case). Run it in
+health, validation and news-service; folder **2. Needs the model** checks the full digest (5 bullets,
+a valid label and phrase on each, all four agent steps, cache hit and the failure case). Run it in
 Postman with *Run collection*, or from the command line:
 
 ```bash
@@ -231,19 +235,20 @@ the first question, or when a digest was built for it):
 | Situation | Status | `detail` |
 |---|---|---|
 | `topic` missing or shorter than 2 characters | `422` | FastAPI validation error |
-| Ollama stopped | `503` | `SLM unavailable: [Errno 61] Connection refused (from /summarize)` |
+| No API key configured | `503` | `GEMINI_API_KEY is not set. Add it to .env, then run: docker compose up -d` |
+| Model provider down, key rejected or quota used up | `503` | `SLM unavailable: ...` with the provider's reason (API keys are removed from it) |
 | agent-service down | `503` | `agent-service is unreachable` |
 | Every RSS feed down (news-service) | `502` | `RSS feed unavailable: ...` |
 | More than `RATE_LIMIT_PER_MINUTE` requests from one IP | `429` | `Rate limit exceeded ...` (with `Retry-After`) |
 | Qdrant or embedding model down during `/api/ask` | `503` | `SLM or vector store unavailable: ...` (digests still work, from headlines only) |
 
-`GET http://localhost:8100/api/health` reports each service, Redis and (when it is the provider) Ollama
-as `up`, `down` or `error <code>`, with `status: "ok"` only when all of them are up:
+`GET http://localhost:8100/api/health` reports each service, Redis and the model provider (`gemini`, `openai` or `ollama`)
+as `up`, `down` or `error <code>` (for Gemini and OpenAI also `no API key` or `invalid API key`), with `status: "ok"` only when all of them are up:
 
 ```json
-{ "status": "degraded", "gateway": "up", "llm_provider": "ollama", "cache": "redis",
+{ "status": "degraded", "gateway": "up", "llm_provider": "gemini", "cache": "redis",
   "services": { "agent-service": "up", "news-service": "up", "summarizer-service": "up",
-                "sentiment-service": "up", "rag-service": "up", "ollama": "down", "redis": "up" } }
+                "sentiment-service": "up", "rag-service": "up", "gemini": "invalid API key", "redis": "up" } }
 ```
 
 The Postman collection is in [`postman/news-digest.postman_collection.json`](postman/news-digest.postman_collection.json).
@@ -354,13 +359,21 @@ should be refreshed before it is quoted.
 
 | `LLM_PROVIDER` | Talks to | Extra settings |
 |---|---|---|
-| `ollama` (default) | Ollama on the host (local GPU) | `OLLAMA_BASE_URL`, `MODEL_NAME` |
-| `openai` | any OpenAI-compatible server: OpenAI, **vLLM**, Groq, Together, LM Studio | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `MODEL_NAME`, `LLM_EXTRAS=langchain-openai` |
-| `anthropic` | Claude via the Anthropic API | `ANTHROPIC_API_KEY`, `MODEL_NAME`, `LLM_EXTRAS=langchain-anthropic` |
+| `gemini` (default) | Google Gemini, free tier available | `GEMINI_API_KEY` |
+| `openai` | OpenAI, or any compatible server: **vLLM**, Groq, Together, LM Studio | `OPENAI_API_KEY`; `OPENAI_BASE_URL` for other servers |
+| `ollama` | Ollama on the host (local GPU), free and offline | `OLLAMA_BASE_URL` |
+| `anthropic` | Claude via the Anthropic API | `ANTHROPIC_API_KEY`, `LLM_EXTRAS=langchain-anthropic` (then rebuild) |
 
-The embedding model is selected the same way (`EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`). A local 3B model
-on one laptop is the zero-cost default; pointing `LLM_PROVIDER=openai` at a vLLM server on a GPU box
-removes that bottleneck.
+`MODEL_NAME` is optional; left empty, each provider uses its default model. The embedding model is selected
+the same way (`EMBEDDING_PROVIDER`: `gemini`, `openai`, `ollama` or `hash`; `EMBEDDING_MODEL`).
+
+Gemini is called through Google's own client, not its OpenAI-compatible endpoint: Gemini 3 and later reject
+an agent's tool calls unless each step's "thought signature" is sent back, and that client handles it.
+Hosted models label the sentiment of all five bullets in one call, to stay within free-tier request limits;
+the local 3B model still labels them one at a time.
+
+With OpenAI's own API the chat model runs with `reasoning_effort: none`: OpenAI's current models accept
+tool calls on Chat Completions, and `temperature`, only in that mode.
 
 **Scale out** the stateless services. `docker-compose.scale.yml` removes their fixed host ports so
 replicas can coexist; Docker DNS spreads requests across them (nginx re-resolves the gateway address),
@@ -380,11 +393,24 @@ What makes this safe to scale:
 - Ingestion is idempotent, so two replicas indexing the same topic cannot create duplicates.
 - Redis or Qdrant being down degrades the feature (per-process cache, headlines-only digests) instead of
   failing requests.
-- The LLM is the real bottleneck (20–50 s per new digest on one 3B model). More replicas help only when
-  the model server behind them can serve parallel requests, which is what the OpenAI-compatible
-  option is for.
+- The LLM is the real bottleneck (20–50 s per new digest on one local 3B model). More replicas help only
+  when the model server behind them serves parallel requests, as hosted models and vLLM do.
 
-### Measured results (21 Dec 2026, Llama-3.2-3B on an RTX 4060 laptop)
+### Measured results with Gemini (22 Dec 2026, free tier)
+
+| What | Result |
+|---|---|
+| One digest, `electric vehicles`, nothing indexed yet | `agent` mode, 5/5 bullets cited, 34 s; a follow-up `/api/ask` answered with citations in 4 s |
+| 4 different new topics at once (one copy of each service) | all `200`, all 20 bullets cited, 79 s wall time; 3 ran fully in `agent` mode, 1 had its last step done by the fallback |
+| Unit tests | 103 pass (no API key, Ollama, internet or Docker needed) |
+
+**Free-tier limits are the constraint.** `gemini-3.5-flash-lite` allowed 15 requests a minute, and one new
+digest makes about 6, so roughly two new digests a minute; embeddings have their own cap. When a limit is
+hit, the services wait as long as Google asks (up to 60 s) and retry, so a busy minute means slower
+digests. Past that, the digest falls back to headlines only (not cached) or returns a short "try again"
+error. Cached digests cost nothing.
+
+### Measured results with local Ollama (21 Dec 2026, Llama-3.2-3B on an RTX 4060 laptop)
 
 | What | Result |
 |---|---|
@@ -394,10 +420,9 @@ What makes this safe to scale:
 | Real embeddings (`nomic-embed-text`) | retrieved passages score about 0.69–0.71 similarity (the built-in hash stand-in gave about 0.1); `electric vehicles` ran in `agent` mode, 5/5 bullets cited, 56 s cold; "Which bank reported a cybersecurity incident?" is answered with the bank named and cited |
 | Rate limit | 70 requests in a minute → the first 60 succeed, the rest get `429` with `Retry-After` |
 | No embedding model pulled | digest still completes from headlines (`grounded: false`) and the step says why |
-| Unit tests | 72 pass (no Ollama, internet or Docker needed) |
 
 The concurrency row is the honest limit of a single laptop GPU: the architecture scales out, but
-throughput only grows when the model server does too (a vLLM or hosted endpoint via `LLM_PROVIDER=openai`).
+throughput only grows when the model server does too (a hosted model or a vLLM endpoint via `LLM_PROVIDER=openai`).
 
 ---
 
@@ -437,7 +462,7 @@ the other member's services work.
 
 1. **Architecture (1 min, Krish):** walk through the diagram and the services.
 2. **Startup (30 s, Ronit):** run `docker compose up`, then open http://localhost:8105. The System
-   dots in the top-right corner show every service and Ollama are up.
+   dots in the top-right corner show every service and the model provider are up.
 3. **Live queries on the web page (2.5 min, Krish):** click *electric vehicles* or *climate change*.
    Point out the highlighted phrases, the sentiment bar and "How the agent worked" (each tool chosen
    by the agent). Click the same topic again to show "0 ms (from cache)".
