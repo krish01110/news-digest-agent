@@ -1,10 +1,13 @@
 """gateway: the single public entry point. Routes requests, caches responses, rate-limits, aggregates health."""
 import asyncio
+import json
 import os
 import time
+from collections.abc import AsyncIterator
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from .cache import Cache
@@ -93,12 +96,72 @@ async def digest(req: DigestRequest, request: Request):
     if r.status_code != 200:
         raise _downstream_error(r)
 
-    data = r.json()
+    return await _finish_digest(key, r.json(), started)
+
+
+async def _finish_digest(key: str, data: dict, started: float) -> dict:
     data["latency_ms"] = round((time.perf_counter() - started) * 1000)
     # A headlines-only digest is a degraded result (e.g. rate limit): don't serve it again from cache.
     if data.get("digest") and data.get("grounded", True):
         await cache.set(key, data, CACHE_TTL)
     return {**data, "cached": False}
+
+
+def _sse(event: dict) -> str:
+    return f"data: {json.dumps(event)}\n\n"
+
+
+@app.post("/api/digest/stream")
+async def digest_stream(req: DigestRequest, request: Request):
+    """The digest as Server-Sent Events: every agent step live, then the same result as /api/digest."""
+    await enforce_rate_limit(request)
+    topic = req.topic.strip()
+    key = f"digest:{topic.lower()}"
+    started = time.perf_counter()
+    cached = await cache.get(key)
+
+    async def relay() -> AsyncIterator[str]:
+        if cached:
+            latency = round((time.perf_counter() - started) * 1000)
+            yield _sse({"type": "result", "data": {**cached, "cached": True, "latency_ms": latency}})
+            return
+        try:
+            async with (
+                httpx.AsyncClient(timeout=300) as client,
+                client.stream("POST", f"{AGENT_URL}/digest/stream", json={"topic": topic}) as r,
+            ):
+                if r.status_code != 200:
+                    await r.aread()
+                    failure = _downstream_error(r)
+                    yield _sse({"type": "error", "status": failure.status_code, "detail": failure.detail})
+                    return
+                async for line in r.aiter_lines():
+                    if line.startswith(":"):
+                        yield f"{line}\n\n"  # heartbeat
+                    elif line.startswith("data:"):
+                        event = json.loads(line[5:])
+                        if event["type"] == "result":
+                            event["data"] = await _finish_digest(key, event["data"], started)
+                        yield _sse(event)
+        except httpx.RequestError:
+            yield _sse({"type": "error", "status": 503, "detail": "agent-service is unreachable"})
+
+    # X-Accel-Buffering tells nginx to pass each event on at once instead of buffering the response.
+    return StreamingResponse(relay(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/trending")
+async def trending():
+    """Hot topics to suggest, from today's top stories (news-service caches them)."""
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            r = await client.get(f"{SERVICES['news-service']}/trending")
+    except httpx.RequestError as exc:
+        raise HTTPException(status_code=503, detail="news-service is unreachable") from exc
+    if r.status_code != 200:
+        raise _downstream_error(r)
+    return r.json()
 
 
 @app.post("/api/ask")

@@ -4,99 +4,135 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News Digest Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap masthead-row">
-      <div>
-        <h1>News Digest</h1>
-        <p class="tagline">Live headlines, summarised and read for sentiment by an AI agent, grounded in articles it retrieves from a vector database.</p>
-      </div>
-      <div class="health" id="health" aria-live="polite">
-        <span class="health-title">System</span>
-        <ul class="health-list" id="health-list"></ul>
+  <header class="bar">
+    <div class="wrap bar-row">
+      <a class="wordmark" href="/" id="home">News Digest</a>
+      <form class="top-search" id="top-form" autocomplete="off" hidden>
+        <label class="field">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="top-topic" type="text" aria-label="Topic" minlength="2" maxlength="100" required>
+        </label>
+        <button type="submit" class="button">Get digest</button>
+      </form>
+      <div class="status">
+        <button type="button" class="status-button" id="status-button" aria-expanded="false" aria-controls="status-list">
+          <span class="dot" id="status-dot"></span><span id="status-text">Checking services</span>
+        </button>
+        <ul class="status-list" id="status-list" hidden></ul>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <form class="search" id="search-form" autocomplete="off">
-      <label for="topic" class="search-label">Topic</label>
-      <div class="search-row">
-        <input id="topic" name="topic" type="text" minlength="2" maxlength="100"
-               placeholder="e.g. electric vehicles" required>
-        <button type="submit" id="submit">Get digest</button>
+    <section id="start">
+      <div class="hero">
+        <h1>Five points on today’s news, each with its source</h1>
+        <form class="hero-search" id="hero-form" autocomplete="off">
+          <label class="field">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="hero-topic" type="text" aria-label="Topic" placeholder="A topic, like electric vehicles" minlength="2" maxlength="100" required>
+          </label>
+          <button type="submit" class="button">Get digest</button>
+        </form>
+        <div class="trending">
+          <h2 id="topics-title">Trending now</h2>
+          <div class="topics" id="topics" aria-labelledby="topics-title" role="group"></div>
+        </div>
       </div>
-      <div class="suggestions" id="suggestions">
-        <span>Try:</span>
-        <button type="button" class="chip">electric vehicles</button>
-        <button type="button" class="chip">ISRO</button>
-        <button type="button" class="chip">climate change</button>
-        <button type="button" class="chip">stock market</button>
-        <button type="button" class="chip">cybersecurity</button>
-      </div>
-    </form>
 
-    <section class="panel working" id="working" hidden>
-      <div class="working-head">
-        <span class="spinner" aria-hidden="true"></span>
-        <p><strong>The agent is working on “<span id="working-topic"></span>”</strong></p>
-        <p class="muted" id="elapsed">0 s</p>
+      <div class="recent" id="recent" hidden>
+        <h2>Your recent digests</h2>
+        <ul id="recent-list"></ul>
       </div>
-      <ol class="pipeline">
-        <li><code>fetch_news</code> <span class="muted">news-service reads live RSS feeds</span></li>
-        <li><code>retrieve_context</code> <span class="muted">rag-service indexes the articles and retrieves the best passages</span></li>
-        <li><code>summarize_headlines</code> <span class="muted">summarizer-service writes 5 cited bullets</span></li>
-        <li><code>tag_sentiment</code> <span class="muted">sentiment-service labels each bullet</span></li>
-      </ol>
-      <p class="muted small">A new topic usually takes 20–40 seconds. A topic asked in the last 5 minutes comes back from the cache instantly.</p>
     </section>
 
-    <section class="panel notice" id="notice" hidden></section>
+    <section id="working" hidden>
+      <div class="title run-title">
+        <h1 id="working-topic"></h1>
+        <p class="clock" aria-hidden="true"><span id="elapsed">0.0</span> s</p>
+      </div>
+      <p class="phase" id="phase" role="status"></p>
+      <div class="map-slot" data-slot="working"></div>
+      <div id="draft"></div>
+      <div class="feed" id="feed" hidden>
+        <h2 id="feed-title"></h2>
+        <ol id="feed-list"></ol>
+      </div>
+    </section>
+
+    <section class="notice" id="notice" role="alert" hidden></section>
 
     <section id="result" hidden>
-      <div class="result-head">
-        <h2 id="result-topic"></h2>
-        <dl class="meta" id="result-meta"></dl>
+      <div class="title">
+        <h1 id="result-topic"></h1>
+        <p id="result-meta"></p>
       </div>
+      <div class="mood-line" id="mood-line" role="group"></div>
+      <div class="filters" id="filters" role="group" aria-label="Show points by mood"></div>
+      <p class="ungrounded" id="ungrounded" hidden>Written from headlines only. Retrieval was unavailable for this run, so no point cites a source</p>
+      <div id="points"></div>
 
-      <div class="balance" id="balance"></div>
-
-      <ol class="digest" id="digest"></ol>
-
-      <section class="panel evidence">
-        <h3>Evidence retrieved from the vector database <span class="muted" id="passage-count"></span></h3>
-        <ol class="passages" id="passages"></ol>
-      </section>
-
-      <section class="panel ask" id="ask-panel">
-        <h3>Ask a question about this news</h3>
-        <form class="ask-row" id="ask-form" autocomplete="off">
-          <input id="question" type="text" minlength="3" maxlength="300"
-                 placeholder="e.g. What is holding back adoption?" required>
-          <button type="submit" id="ask-submit">Ask</button>
+      <section class="ask">
+        <h2>Ask about these articles</h2>
+        <form id="ask-form" autocomplete="off">
+          <label class="field">
+            <input id="question" type="text" aria-label="Question about these articles" minlength="3" maxlength="300" placeholder="e.g. What is holding back adoption?" required>
+          </label>
+          <button type="submit" class="button accent" id="ask-submit">Ask</button>
         </form>
-        <div id="ask-result" aria-live="polite"></div>
+        <div class="topics" id="ask-ideas"></div>
+        <ol class="thread" id="thread" aria-live="polite"></ol>
       </section>
 
-      <div class="columns">
-        <section class="panel">
-          <h3>How the agent worked</h3>
-          <ol class="steps" id="steps"></ol>
-        </section>
-        <section class="panel">
-          <h3>Source headlines <span class="muted" id="headline-count"></span></h3>
-          <ol class="headlines" id="headlines"></ol>
-        </section>
+      <div class="also" id="also" hidden></div>
+
+      <div class="behind">
+        <h2 class="section-title" id="headline-title">The headlines it read</h2>
+        <ol class="headlines" id="headlines"></ol>
       </div>
     </section>
   </main>
 
   <footer class="wrap footer">
-    <p>Browser → <b>frontend</b> → <b>gateway</b> → <b>agent-service</b> → <b>news-service</b> · <b>rag-service</b> (Qdrant vector DB) · <b>summarizer-service</b> · <b>sentiment-service</b>, with Redis caching and a swappable LLM (Gemini by default, or OpenAI or local Ollama).</p>
+    <div class="footer-row">
+      <p>Built with FastAPI, LangChain, Qdrant, Redis and Docker</p>
+      <div class="footer-links">
+        <button type="button" class="quiet-button" id="system-button" aria-haspopup="dialog"><span class="dot" id="system-dot"></span>Live system</button>
+        <a class="quiet-button" href="https://github.com/krish01110/news-digest-agent" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </div>
+    </div>
   </footer>
 
+  <dialog class="system" id="system" aria-labelledby="map-title">
+    <button type="button" class="close" id="system-close" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="map-slot" data-slot="system">
+  <section class="map" id="map" aria-label="Service map">
+    <div class="map-head"><h2 id="map-title">Live system</h2><p id="map-note"></p></div>
+    <div class="map-body" id="map-body">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+      <div class="node" data-node="gateway"><b><span class="dot"></span><span class="node-name">Gateway</span></b><span class="caption" data-role="Routes, limits, caches">Routes, limits, caches</span><span class="node-time"></span></div>
+      <div class="node" data-node="redis"><b><span class="dot"></span><span class="node-name">Redis</span></b><span class="caption" data-role="Remembers recent digests">Remembers recent digests</span><span class="node-time"></span></div>
+      <div class="node" data-node="agent"><b><span class="dot"></span><span class="node-name">Agent</span></b><span class="caption" data-role="Decides which tool to call">Decides which tool to call</span><span class="node-time"></span></div>
+      <div class="node" data-node="model"><b><span class="dot"></span><span class="node-name">Gemini</span></b><span class="caption" data-role="The language model">The language model</span><span class="node-time"></span></div>
+      <div class="node" data-node="news"><b><span class="dot"></span><span class="node-name">News</span></b><span class="caption" data-role="Reads live feeds">Reads live feeds</span><span class="node-time"></span></div>
+      <div class="node" data-node="rag"><b><span class="dot"></span><span class="node-name">RAG</span></b><span class="caption" data-role="Searches article text in Qdrant">Searches article text in Qdrant</span><span class="node-time"></span></div>
+      <div class="node" data-node="summarizer"><b><span class="dot"></span><span class="node-name">Summarizer</span></b><span class="caption" data-role="Writes cited points">Writes cited points</span><span class="node-time"></span></div>
+      <div class="node" data-node="sentiment"><b><span class="dot"></span><span class="node-name">Sentiment</span></b><span class="caption" data-role="Marks the mood">Marks the mood</span><span class="node-time"></span></div>
+    </div>
+    <ol class="trace" id="trace" hidden></ol>
+  </section>
+    </div>
+  </dialog>
+
+  <script src="map.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -128,3 +128,44 @@ def test_rag_error_detail_is_passed_into_the_step(world):
     out = world.module.run_digest("ev")
     detail = [s for s in out["steps"] if s["tool"] == "retrieve_context"][0]["detail"]
     assert "nomic-embed-text" in detail and "pulling" in detail
+
+
+def test_live_events_follow_each_step_with_partial_results(world):
+    use_agent(world, FULL_PLAN)
+    events = []
+    out = world.module.run_digest("ev", emit=events.append)
+    assert [(e["type"], e["tool"]) for e in events] == [
+        (kind, tool) for tool in FULL_PLAN for kind in ("step_started", "step_finished")]
+    finished = {e["tool"]: e for e in events if e["type"] == "step_finished"}
+    assert len(finished["fetch_news"]["headlines"]) == 3
+    assert finished["retrieve_context"]["passages"] == out["passages"]
+    assert finished["summarize_headlines"]["points"][0]["citations"][0]["n"] == 1
+    assert all(s["ms"] >= 0 and s["started_ms"] >= 0 for s in out["steps"])
+
+
+def stream_events(topic="ev"):
+    import json
+    import sys
+
+    from fastapi.testclient import TestClient
+
+    r = TestClient(sys.modules["app.main"].app).post("/digest/stream", json={"topic": topic})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
+    return [json.loads(line[5:]) for line in r.text.splitlines() if line.startswith("data:")]
+
+
+def test_stream_ends_with_the_full_result(world):
+    use_agent(world, FULL_PLAN)
+    events = stream_events()
+    assert len(events) == 9 and events[-1]["type"] == "result"
+    assert events[-1]["data"]["grounded"] is True and len(events[-1]["data"]["digest"]) == 2
+
+
+def test_stream_reports_a_failed_run_as_an_error_event(world):
+    def down(url, **kw):
+        raise httpx.ConnectError("news-service down")
+
+    world.monkeypatch.setattr(world.module.httpx, "get", down)
+    use_agent(world, ["CRASH"])
+    last = stream_events()[-1]
+    assert last["type"] == "error" and last["status"] == 503 and "unreachable" in last["detail"]

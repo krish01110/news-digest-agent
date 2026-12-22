@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -139,3 +141,49 @@ def test_health_checks_ollama_only_when_it_is_used(monkeypatch):
     mock_upstream(monkeypatch, lambda req: httpx.Response(200, json={"status": "ok"}))
     services = TestClient(gateway.app).get("/api/health").json()["services"]
     assert services["ollama"] == "up" and "gemini" not in services
+
+
+def stream(gateway, topic="ISRO"):
+    r = TestClient(gateway.app).post("/api/digest/stream", json={"topic": topic})
+    assert r.status_code == 200 and r.headers["x-accel-buffering"] == "no"
+    return [json.loads(line[5:]) for line in r.text.splitlines() if line.startswith("data:")]
+
+
+def test_stream_relays_steps_and_shares_the_cache_with_the_plain_endpoint(gateway, monkeypatch):
+    step = {"type": "step_started", "tool": "fetch_news", "called_by": "agent"}
+    body = f": still working\n\ndata: {json.dumps(step)}\n\ndata: {json.dumps({'type': 'result', 'data': DIGEST})}\n\n"
+    calls = mock_upstream(monkeypatch, lambda req: httpx.Response(200, text=body))
+
+    first = stream(gateway)
+    assert first[0] == step
+    assert first[1]["data"]["cached"] is False and isinstance(first[1]["data"]["latency_ms"], int)
+
+    second = stream(gateway, " isro ")
+    assert [e["type"] for e in second] == ["result"] and second[0]["data"]["cached"] is True
+    assert TestClient(gateway.app).post("/api/digest", json={"topic": "ISRO"}).json()["cached"] is True
+    assert len(calls) == 1 and calls[0].endswith("/digest/stream")
+
+
+def test_stream_reports_agent_problems_as_error_events(gateway, monkeypatch):
+    mock_upstream(monkeypatch, lambda req: httpx.Response(503, json={"detail": "SLM unavailable: boom"}))
+    assert stream(gateway) == [{"type": "error", "status": 503, "detail": "SLM unavailable: boom"}]
+
+
+def test_stream_reports_an_unreachable_agent(gateway, monkeypatch):
+    def down(req):
+        raise httpx.ConnectError("refused", request=req)
+
+    mock_upstream(monkeypatch, down)
+    assert stream(gateway) == [{"type": "error", "status": 503, "detail": "agent-service is unreachable"}]
+
+
+def test_trending_topics_come_from_the_news_service(gateway, monkeypatch):
+    topics = [{"topic": "Supreme Court", "headline": "h"}]
+    calls = mock_upstream(monkeypatch, lambda req: httpx.Response(200, json=topics))
+    assert TestClient(gateway.app).get("/api/trending").json() == topics
+    assert calls[0].endswith("/trending")
+
+
+def test_trending_passes_on_a_feed_outage(gateway, monkeypatch):
+    mock_upstream(monkeypatch, lambda req: httpx.Response(502, json={"detail": "RSS feed unavailable"}))
+    assert TestClient(gateway.app).get("/api/trending").status_code == 502
