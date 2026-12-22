@@ -9,6 +9,8 @@ const SERVICE_NAMES = [
   ["summarizer-service", "summarizer"],
   ["sentiment-service", "sentiment"],
   ["rag-service", "rag"],
+  ["gemini", "Gemini"],
+  ["openai", "OpenAI"],
   ["ollama", "Ollama"],
   ["redis", "cache"],
 ];

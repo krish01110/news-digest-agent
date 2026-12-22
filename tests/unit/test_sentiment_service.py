@@ -5,12 +5,12 @@ from fastapi.testclient import TestClient
 
 
 class FakeLLM:
-    """Stands in for ChatOllama: returns canned replies in order."""
+    """Stands in for the chat model: returns canned replies in order."""
 
     def __init__(self, replies):
         self.replies = list(replies)
 
-    def __call__(self, *args, **kwargs):  # used as the ChatOllama constructor
+    def __call__(self, *args, **kwargs):  # used as get_chat_model
         return self
 
     def invoke(self, prompt):
@@ -62,6 +62,7 @@ def test_sentiment_endpoint_labels_every_text(sentiment, monkeypatch):
         ]
     )
     monkeypatch.setattr(sentiment, "get_chat_model", fake)
+    monkeypatch.setattr(sentiment, "BATCH", False)  # what the local Ollama provider does
     texts = [
         "EVs reach record 31% share of global sales",
         "Automaker announces recall of 10,000 scooters",
@@ -84,3 +85,42 @@ def test_sentiment_endpoint_returns_503_when_slm_is_down(sentiment, monkeypatch)
 
 def test_sentiment_endpoint_rejects_empty_input(sentiment):
     assert TestClient(sentiment.app).post("/sentiment", json={"texts": []}).status_code == 422
+
+
+BATCH_TEXTS = ["EVs reach record 31% share", "Automaker recalls 10,000 scooters", "Officials review charging rules"]
+
+
+def label_all(sentiment, monkeypatch, replies):
+    fake = FakeLLM(replies)
+    monkeypatch.setattr(sentiment, "get_chat_model", fake)
+    r = TestClient(sentiment.app).post("/sentiment", json={"texts": BATCH_TEXTS})
+    assert r.status_code == 200
+    return [(x["sentiment"], x["phrase"]) for x in r.json()["results"]], fake.replies
+
+
+def test_hosted_models_label_all_sentences_in_one_call(sentiment, monkeypatch):
+    reply = """```json
+    {"results": [{"n": 3, "sentiment": "neutral", "phrase": "review charging rules"},
+                 {"n": 1, "sentiment": "Positive", "phrase": "record 31% share"},
+                 {"n": "2", "sentiment": "negative", "phrase": "recalls"}]}
+    ```"""
+    results, unused = label_all(sentiment, monkeypatch, [reply, "unused"])
+    assert results == [("positive", "record 31% share"), ("negative", "recalls"), ("neutral", "review charging rules")]
+    assert unused == ["unused"]
+
+
+@pytest.mark.parametrize("batch_reply", [
+    '{"results": [{"n": 1, "sentiment": "positive", "phrase": "record"}, {"n": 2, "sentiment": "angry"}, "junk"]}',
+    '{"results": [{"n": 1, "sentiment": "positive", "phrase": "record"}]}',
+])
+def test_sentences_missing_from_the_batch_are_labelled_one_by_one(sentiment, monkeypatch, batch_reply):
+    single = ['{"sentiment": "negative", "phrase": "recalls"}', '{"sentiment": "neutral", "phrase": "review"}']
+    results, unused = label_all(sentiment, monkeypatch, [batch_reply, *single])
+    assert [label for label, _ in results] == ["positive", "negative", "neutral"] and unused == []
+
+
+def test_content_blocks_are_read_as_text(sentiment, monkeypatch):
+    blocks = [{"type": "text", "text": '{"results": [' + ", ".join(
+        f'{{"n": {n}, "sentiment": "positive", "phrase": "x"}}' for n in (1, 2, 3)) + "]}", "extras": {"signature": "abc"}}]
+    results, _ = label_all(sentiment, monkeypatch, [blocks])
+    assert [label for label, _ in results] == ["positive"] * 3

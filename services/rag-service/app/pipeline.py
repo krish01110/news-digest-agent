@@ -10,7 +10,7 @@ import httpx
 from .chunking import chunk_text
 from .embeddings import get_embeddings
 from .extract import fetch_article_text
-from .llm import get_chat_model
+from .llm import get_chat_model, reply_text, with_rate_limit_retry
 from .store import VectorStore, chunk_id
 
 log = logging.getLogger("rag.pipeline")
@@ -46,7 +46,7 @@ _store: VectorStore | None = None
 def get_store() -> VectorStore:
     global _store
     if _store is None:
-        _store = VectorStore(get_embeddings())
+        _store = VectorStore(get_embeddings)
     return _store
 
 
@@ -59,6 +59,7 @@ def ingest(topic: str, limit: int = 10) -> dict:
     topic = normalize_topic(topic)
     store = get_store()
     started = time.perf_counter()
+    store.collection  # fail now, not after downloading articles, if the embedding model is unavailable
 
     r = httpx.get(f"{NEWS_URL}/news", params={"topic": topic, "limit": limit}, timeout=30)
     r.raise_for_status()
@@ -186,9 +187,9 @@ def answer_question(question: str, topic: str | None = None, k: int = 6) -> dict
     )
     llm = get_chat_model()
     prompt = ANSWER_PROMPT.format(passages=context, question=question)
-    answer = str(llm.invoke(prompt).content).strip()
+    answer = reply_text(with_rate_limit_retry(lambda: llm.invoke(prompt))).strip()
     if not has_text(answer):  # small models sometimes reply with only "[1][2]"; retry once, then extract
-        answer = str(llm.invoke(prompt + " (Write the full sentence first, then the citation.)").content).strip()
+        answer = reply_text(with_rate_limit_retry(lambda: llm.invoke(prompt + " (Write the full sentence first, then the citation.)"))).strip()
     method = "model"
     if not has_text(answer):
         answer = extractive_answer(question, passages) or "I don't know based on the indexed news."

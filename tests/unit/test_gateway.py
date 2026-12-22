@@ -1,5 +1,8 @@
 import httpx
+import pytest
 from fastapi.testclient import TestClient
+
+from conftest import load_service
 
 DIGEST = {
     "topic": "ISRO",
@@ -48,6 +51,14 @@ def test_no_news_result_is_not_cached(gateway, monkeypatch):
     assert len(calls) == 2
 
 
+def test_headlines_only_digest_is_not_cached(gateway, monkeypatch):
+    calls = mock_upstream(monkeypatch, lambda req: httpx.Response(200, json={**DIGEST, "grounded": False}))
+    client = TestClient(gateway.app)
+    for _ in range(2):
+        assert client.post("/api/digest", json={"topic": "ISRO"}).json()["cached"] is False
+    assert len(calls) == 2
+
+
 def test_agent_errors_are_passed_through(gateway, monkeypatch):
     mock_upstream(monkeypatch, lambda req: httpx.Response(503, json={"detail": "SLM unavailable: boom"}))
     r = TestClient(gateway.app).post("/api/digest", json={"topic": "ISRO"})
@@ -82,4 +93,49 @@ def test_health_reports_each_service(gateway, monkeypatch):
     assert body["status"] == "degraded"
     assert body["services"]["sentiment-service"] == "down"
     assert body["services"]["news-service"] == "up"
-    assert body["services"]["ollama"] == "up"
+    assert body["services"]["gemini"] == "no API key"
+    assert "ollama" not in body["services"]
+
+
+def provider_health(monkeypatch, name, status_code):
+    """/api/health, asked twice, with the provider's API answering `status_code`."""
+    monkeypatch.setenv("LLM_PROVIDER", name)
+    monkeypatch.setenv("EMBEDDING_PROVIDER", name)
+    monkeypatch.setenv(f"{name.upper()}_API_KEY", "test-key")
+    gateway = load_service("gateway")
+    calls = []
+
+    def handler(req):
+        if req.url.host != "localhost":
+            calls.append(req)
+            return httpx.Response(status_code, json={})
+        return httpx.Response(200, json={"status": "ok"})
+
+    mock_upstream(monkeypatch, handler)
+    client = TestClient(gateway.app)
+    return [client.get("/api/health").json()["services"][name] for _ in range(2)], calls
+
+
+@pytest.mark.parametrize("name, url, header, value", [
+    ("gemini", "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", "x-goog-api-key", "test-key"),
+    ("openai", "https://api.openai.com/v1/models", "authorization", "Bearer test-key"),
+])
+def test_health_checks_the_provider_key_and_reuses_a_good_result(monkeypatch, name, url, header, value):
+    states, calls = provider_health(monkeypatch, name, 200)
+    assert states == ["up", "up"] and len(calls) == 1
+    assert str(calls[0].url) == url and calls[0].headers[header] == value
+
+
+@pytest.mark.parametrize("name, status_code", [("gemini", 400), ("openai", 401)])
+def test_health_reports_a_rejected_key(monkeypatch, name, status_code):
+    states, calls = provider_health(monkeypatch, name, status_code)
+    assert states == ["invalid API key"] * 2 and len(calls) == 2
+
+
+def test_health_checks_ollama_only_when_it_is_used(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "ollama")
+    gateway = load_service("gateway")
+    mock_upstream(monkeypatch, lambda req: httpx.Response(200, json={"status": "ok"}))
+    services = TestClient(gateway.app).get("/api/health").json()["services"]
+    assert services["ollama"] == "up" and "gemini" not in services
